@@ -98,7 +98,9 @@ var __exports = (function (globalThis) {
             try { flags = (Gio.FileCreateFlags && Gio.FileCreateFlags.REPLACE_DESTINATION) ? Gio.FileCreateFlags.REPLACE_DESTINATION : 0; } catch (e) {}
             let ok = false;
             try { const r = file.replace_contents(bytes, null, false, flags, null); ok = Array.isArray(r) ? !!r[0] : !!r; } catch (e) { ok = false; }
-            if (!ok) return false;
+            if (!ok) { try { file.delete(null); } catch (e) {} return false; }
+            // The body may contain private prompt data: keep the temp file owner-only.
+            try { file.set_attribute_uint32('unix::mode', 384, 0, null); } catch (e) {}
             let stream = null;
             try { stream = file.read(null); } catch (e) { try { file.delete(null); } catch (e2) {} return false; }
             if (!stream) { try { file.delete(null); } catch (e) {} return false; }

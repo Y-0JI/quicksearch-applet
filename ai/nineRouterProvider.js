@@ -1385,7 +1385,7 @@ function createNineRouterProvider(opts) {
                     const nativeToCancel = state.soupCancellable;
                     cancellable.cancel = function patchedCancel() {
                         try { orig(); } catch (e) {}
-                        try { if (nativeToCancel && typeof nativeToCancel.cancel === 'function') nativeToCancel.cancel(); } catch (e) {}
+                        try { if (nativeToCancel && nativeToCancel !== cancellable && typeof nativeToCancel.cancel === 'function') nativeToCancel.cancel(); } catch (e) {}
                         settle(cancelledError);
                     };
                 } catch (e) {}

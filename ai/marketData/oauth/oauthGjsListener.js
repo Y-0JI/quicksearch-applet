@@ -68,24 +68,52 @@ function createGjsListener(gjs) {
                 });
             } catch (e) { try { conn.close(null); } catch (e2) {} }
         }
+        function _cleanupService() {
+            for (const id of connIds) { try { service.disconnect(id); } catch (e) {} }
+            connIds = [];
+            if (service) { try { service.stop(); } catch (e) {} try { service.close(); } catch (e2) {} }
+            service = null;
+        }
         return {
             start() {
                 return new Promise((resolve, reject) => {
                     try {
                         service = new Gio.SocketService();
                         if (port === 0 || port == null || port === -1) {
+                            _cleanupService();
                             reject(Object.assign(new Error('Ephemeral port unsupported on GJS; configure fixed ports'), { code: 'oauth_callback_failed' }));
                             return;
                         }
-                        service.add_inet_port(port, null);
+                        let bound = false;
+                        try {
+                            bound = service.add_inet_port(port, null);
+                        } catch (eBind) {
+                            _cleanupService();
+                            reject(Object.assign(new Error('Failed to bind OAuth callback port ' + port + ': ' + ((eBind && eBind.message) || eBind)), { code: 'oauth_callback_failed' }));
+                            return;
+                        }
+                        if (bound === false) {
+                            _cleanupService();
+                            reject(Object.assign(new Error('Failed to bind OAuth callback port ' + port), { code: 'oauth_callback_failed' }));
+                            return;
+                        }
                         const id = service.connect('incoming', (svc, conn) => {
                             try { _readRequest(conn); } catch (e) {}
                             return true;
                         });
                         connIds.push(id);
-                        try { service.start(); } catch (e) {}
+                        try {
+                            service.start();
+                        } catch (eStart) {
+                            _cleanupService();
+                            reject(Object.assign(new Error('Failed to start OAuth callback listener: ' + ((eStart && eStart.message) || eStart)), { code: 'oauth_callback_failed' }));
+                            return;
+                        }
                         resolve(port);
-                    } catch (e) { reject(e); }
+                    } catch (e) {
+                        try { _cleanupService(); } catch (e2) {}
+                        reject(Object.assign(new Error('OAuth callback listener setup failed: ' + ((e && e.message) || e)), { code: 'oauth_callback_failed' }));
+                    }
                 });
             },
             close() {

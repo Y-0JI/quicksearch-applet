@@ -46,7 +46,8 @@ function createStreamParser(opts) {
     function feed(rawChunk) {
         if (done) return;
         if (typeof rawChunk !== 'string') return;
-        buffer += rawChunk;
+        // SSE permits CRLF line endings; normalize them so frame boundaries match.
+        buffer = (buffer + rawChunk).replace(/\r\n/g, '\n');
         _processBuffer();
     }
 
@@ -93,15 +94,10 @@ function createStreamParser(opts) {
         try {
             payload = JSON.parse(dataStr);
         } catch (e) {
-            // Distinguish incomplete transport data vs complete malformed event.
-            // Incomplete JSON (brackets unclosed) stays in buffer for next feed.
-            // Complete malformed JSON (valid SSE boundary but invalid JSON) is skipped.
-            if (_isIncompleteJson(dataStr)) {
-                // Incomplete — put back and wait for next chunk
-                buffer = 'data: ' + dataStr + '\n\n' + buffer;
-                return;
-            }
-            // Complete malformed event — skip safely, do not reinsert
+            // A blank-line terminated frame with invalid/incomplete JSON is a complete
+            // malformed event: skip it. (JSON split across reads has no frame boundary
+            // yet and stays in the buffer.) Never reinsert: that loops forever on the
+            // same boundary.
             return;
         }
 

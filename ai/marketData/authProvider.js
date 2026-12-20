@@ -152,6 +152,9 @@ function createOAuthProvider(opts) {
                 return { code: 'auth_success' };
             } finally {
                 activeAuth = null;
+                // Close the loopback listener if the flow failed before the callback
+                // settled (e.g. browser launch error, bad authorization URL).
+                try { if (receiver && typeof receiver.cancel === 'function') await receiver.cancel(); } catch (e) {}
             }
         })();
         // Attach receiver for cancelAuthorization even before start resolves.

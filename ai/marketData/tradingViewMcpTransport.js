@@ -108,17 +108,22 @@ function createMcpTransport(opts) {
         if (token) headers['Authorization'] = 'Bearer ' + token;
         const req = { url: endpoint, method: 'POST', headers, body: JSON.stringify(body), timeoutMs: ms || timeoutMs };
         let res = null;
-        const raced = await Promise.race([
-            Promise.resolve().then(() => httpRequest(req, cancellable)),
-            new Promise((_, rej) => {
-                const t = setTimeout(() => rej(_makeError('timeout', 'MCP request timeout')), req.timeoutMs);
-                if (t && typeof t.unref === 'function') { try { t.unref(); } catch (e) {} }
-            })
-        ]).catch((e) => {
+        let timerId = null;
+        try {
+            res = await Promise.race([
+                Promise.resolve().then(() => httpRequest(req, cancellable)),
+                new Promise((_, rej) => {
+                    timerId = setTimeout(() => rej(_makeError('timeout', 'MCP request timeout')), req.timeoutMs);
+                    if (timerId && typeof timerId.unref === 'function') { try { timerId.unref(); } catch (e) {} }
+                })
+            ]);
+        } catch (e) {
             if (e && e.code) throw e;
             throw _makeError('network_error', _sanitize(e && e.message) || 'MCP network error');
-        });
-        res = raced || null;
+        } finally {
+            if (timerId) { try { clearTimeout(timerId); } catch (e) {} }
+        }
+        res = res || null;
         if (_isCancelled(cancellable)) throw _makeError('cancelled', 'cancelled');
         return _handleResponse(res, id);
     }
@@ -238,16 +243,22 @@ function createMcpTransport(opts) {
         }
         const headers = { 'Accept': 'application/json' };
         if (token) headers['Authorization'] = 'Bearer ' + token;
-        const res = await Promise.race([
-            Promise.resolve().then(() => httpRequest({ url, method: 'GET', headers, timeoutMs: initTimeoutMs }, cancellable)),
-            new Promise((_, rej) => {
-                const t = setTimeout(() => rej(_makeError('timeout', 'MCP metadata timeout')), initTimeoutMs);
-                if (t && typeof t.unref === 'function') { try { t.unref(); } catch (e) {} }
-            })
-        ]).catch((e) => {
+        let res = null;
+        let metaTimerId = null;
+        try {
+            res = await Promise.race([
+                Promise.resolve().then(() => httpRequest({ url, method: 'GET', headers, timeoutMs: initTimeoutMs }, cancellable)),
+                new Promise((_, rej) => {
+                    metaTimerId = setTimeout(() => rej(_makeError('timeout', 'MCP metadata timeout')), initTimeoutMs);
+                    if (metaTimerId && typeof metaTimerId.unref === 'function') { try { metaTimerId.unref(); } catch (e) {} }
+                })
+            ]);
+        } catch (e) {
             if (e && e.code) throw e;
             throw _makeError('network_error', _sanitize(e && e.message) || 'MCP network error');
-        });
+        } finally {
+            if (metaTimerId) { try { clearTimeout(metaTimerId); } catch (e) {} }
+        }
         if (_isCancelled(cancellable)) throw _makeError('cancelled', 'cancelled');
         const status = res && res.status != null ? res.status : 0;
         if (status === 401) throw _makeError('auth_expired', 'TradingView authentication required or expired', { status });

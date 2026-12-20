@@ -485,12 +485,6 @@ function createWebProvider(helpers) {
                         // Set headers for Serper API
                         msg.request_headers.append('X-API-KEY', googleApiKey);
                         msg.request_headers.append('Content-Type', 'application/json');
-                        if (!_setRequestBodyBoxedFree(msg, 'application/json', String(body))) {
-                            // No Bytes fallback: boxed GLib.Bytes SEGVs Cinnamon at GC — abort instead.
-                            serperDone = true; _cancelTimeout(serperTid);
-                            deliver([makeErrorFallback('Google search tidak tersedia', 'Periksa koneksi')]);
-                            return;
-                        }
                         let serperDone = false;
                         let serperTid = _scheduleTimeout(REQUEST_TIMEOUT_MS, () => {
                             if (serperDone) return;
@@ -499,6 +493,12 @@ function createWebProvider(helpers) {
                             stage('http-done');
                             deliver([makeErrorFallback('Google search timeout', 'Periksa koneksi')]);
                         });
+                        if (!_setRequestBodyBoxedFree(msg, 'application/json', String(body))) {
+                            // No Bytes fallback: boxed GLib.Bytes SEGVs Cinnamon at GC — abort instead.
+                            serperDone = true; _cancelTimeout(serperTid);
+                            deliver([makeErrorFallback('Google search tidak tersedia', 'Periksa koneksi')]);
+                            return;
+                        }
                         if (!soupTextReader || typeof soupTextReader.readSoupMessageText !== 'function') {
                             serperDone = true; _cancelTimeout(serperTid);
                             deliver([makeErrorFallback('Google search tidak tersedia', 'Periksa koneksi')]);
