@@ -126,40 +126,33 @@ test('depth: explicit brevity requests -> concise (unless detail markers present
     assert.strictEqual(detectResponseIntent('jelaskan Docker secara detail, jangan terlalu singkat').depth, 'detailed');
 });
 
-// ── prompt builder: detailed guidance overrides default brevity ─────────────
-test('depth guidance: detailed howto replaces brevity wording, no conflicts', () => {
-    const s = buildSystemPrompt({ intent: { primary: 'howto', depth: 'detailed' } });
-    assert.ok(s.includes('The user explicitly requested a detailed answer'), 'depth block present');
-    assert.ok(s.includes('Explain each important step'), 'detailed howto step explanation present');
-    assert.ok(!s.includes('briefly explain each step'), 'no default brevity step wording');
-    assert.ok(!s.includes('Keep steps clear and minimal'), 'no "minimal" brevity wording');
-    assert.ok(!s.includes('keep it minimal'), 'no conflicting brevity guidance');
-    // normal mode keeps the previous guidance untouched
-    const n = buildSystemPrompt({ intent: { primary: 'howto' } });
-    assert.ok(n.includes('briefly explain each step'), 'normal howto guidance unchanged');
-    assert.ok(!n.includes('The user explicitly requested a detailed answer'), 'no depth block for normal');
-});
-
-test('depth guidance: detailed simple/data/comparison all carry depth + no brevity conflict', () => {
-    for (const primary of ['simple', 'data', 'comparison', 'explanation', 'current']) {
-        const s = buildSystemPrompt({ intent: { primary, depth: 'detailed' } });
-        assert.ok(s.includes('The user explicitly requested a detailed answer'), primary + ' depth block present');
-        assert.ok(s.includes(DETAILED_INTENT_GUIDANCE[primary]), primary + ' detailed intent guidance present');
-        assert.ok(!s.includes('Answer briefly and directly'), primary + ' no default simple brevity wording');
+// ── prompt builder: depth/intent guidance is NOT injected anymore ───────────
+test('depth guidance: buildSystemPrompt never injects detailed or normal guidance', () => {
+    for (const opts of [{ intent: { primary: 'howto', depth: 'detailed' } }, { intent: { primary: 'howto' } }]) {
+        const s = buildSystemPrompt(opts);
+        for (const old of ['The user explicitly requested a detailed answer', 'Explain each important step', 'briefly explain each step', 'Keep steps clear and minimal', 'keep it minimal']) {
+            assert.ok(!s.includes(old), 'old depth guidance absent: ' + old);
+        }
     }
 });
 
-test('depth guidance: concise mode appends concise block only', () => {
-    const s = buildSystemPrompt({ intent: { primary: 'simple', depth: 'concise' } });
-    assert.ok(s.includes('explicitly asked for a short answer'), 'concise block present');
-    assert.ok(!s.includes('The user explicitly requested a detailed answer'), 'no detailed block for concise');
+test('depth guidance: detailed simple/data/comparison carry no guidance blocks', () => {
+    for (const primary of ['simple', 'data', 'comparison', 'explanation', 'current']) {
+        const s = buildSystemPrompt({ intent: { primary, depth: 'detailed' } });
+        assert.ok(!s.includes('The user explicitly requested a detailed answer'), primary + ' no depth block');
+        assert.ok(!s.includes(DETAILED_INTENT_GUIDANCE[primary]), primary + ' no detailed intent guidance');
+        assert.ok(!s.includes('Answer briefly and directly'), primary + ' no default brevity wording');
+    }
 });
 
-test('depth guidance: CASE C prompt carries completeness but never detailed depth', () => {
+test('depth guidance: concise and completeness guidance are never injected', () => {
+    const c = buildSystemPrompt({ intent: { primary: 'simple', depth: 'concise' } });
+    assert.ok(!c.includes('explicitly asked for a short answer'), 'no concise block');
+    assert.ok(!c.includes('The user explicitly requested a detailed answer'), 'no detailed block');
     const intent = detectResponseIntent('daftar lengkap pemain Chelsea');
     const s = buildSystemPrompt({ intent });
-    assert.ok(s.includes('explicitly asked for completeness'), 'completeness guidance present');
-    assert.ok(!s.includes('The user explicitly requested a detailed answer'), 'list-completeness is not detailed depth');
+    assert.ok(!s.includes('explicitly asked for completeness'), 'no completeness guidance');
+    assert.ok(!s.includes('The user explicitly requested a detailed answer'), 'no detailed block');
 });
 
 test('detailed intent guidance: every block stays lightweight soft guidance', () => {
@@ -175,7 +168,7 @@ test('detailed intent guidance: every block stays lightweight soft guidance', ()
     assert.ok(!/keep it minimal/i.test(DEPTH_DETAILED_GUIDANCE), 'depth block never says keep it minimal');
 });
 
-test('depth guidance: engine carries depth guidance in the payload for a detailed query', async () => {
+test('depth guidance: engine payload has no depth guidance for a detailed query', async () => {
     let seenPrompt = '';
     const provider = createMockStreamingAiProvider({
         handler: (payload, onEvent) => {
@@ -188,12 +181,13 @@ test('depth guidance: engine carries depth guidance in the payload for a detaile
     await new Promise((resolve) => {
         engine.searchStream('buat tutorial install Hermes Agent secara detail dan lengkap', null, { onComplete: resolve, onError: () => resolve() });
     });
-    assert.ok(seenPrompt.includes('The user explicitly requested a detailed answer'), 'detailed depth guidance in payload');
-    assert.ok(seenPrompt.includes('Explain each important step'), 'detailed howto explanation in payload');
-    assert.ok(!seenPrompt.includes('briefly explain each step'), 'no default brevity guidance in detailed payload');
+    assert.ok(!seenPrompt.includes('The user explicitly requested a detailed answer'), 'no detailed guidance in payload');
+    assert.ok(!seenPrompt.includes('Explain each important step'), 'no detailed howto guidance in payload');
+    assert.ok(!seenPrompt.includes('briefly explain each step'), 'no normal howto guidance in payload');
+    assert.ok(seenPrompt.includes('Current date:'), 'runtime context still present');
 });
 
-test('depth guidance: engine keeps normal (brief) guidance for a plain query', async () => {
+test('depth guidance: engine payload has no intent guidance for a plain query', async () => {
     let seenPrompt = '';
     const provider = createMockStreamingAiProvider({
         handler: (payload, onEvent) => {
@@ -206,7 +200,7 @@ test('depth guidance: engine keeps normal (brief) guidance for a plain query', a
     await new Promise((resolve) => {
         engine.searchStream('Cara install Docker di Linux Mint', null, { onComplete: resolve, onError: () => resolve() });
     });
-    assert.ok(seenPrompt.includes('briefly explain each step'), 'normal howto guidance in payload');
+    assert.ok(!seenPrompt.includes('briefly explain each step'), 'no howto guidance in payload');
     assert.ok(!seenPrompt.includes('The user explicitly requested a detailed answer'), 'no depth block for plain query');
-    assert.ok(INTENT_GUIDANCE.howto.includes('briefly explain each step'), 'INTENT_GUIDANCE normal mode kept');
+    assert.ok(INTENT_GUIDANCE.howto.includes('briefly explain each step'), 'legacy INTENT_GUIDANCE constant kept exported');
 });

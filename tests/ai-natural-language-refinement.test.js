@@ -12,22 +12,35 @@ const { createAISearchEngine } = require('../ai/aiSearchEngine.js');
 const { createMockStreamingAiProvider } = require('../ai/aiProvider.js');
 const { createMockWebSearchTool } = require('../ai/webSearchTool.js');
 
-// ── CORE: human-assistant naturalness guidance is present for every request ──
-test('core prompt: answers like an assistant helping a person, with natural flowing sentences', () => {
+// ── CORE: style/naturalness rules are no longer injected (answers follow the model) ──
+test('core prompt: no enforced naturalness or style wording', () => {
     for (const opts of [{}, { intent: { primary: 'list' } }, { intent: { primary: 'current' }, grounded: true }]) {
         const s = buildSystemPrompt(opts);
-        assert.ok(s.includes('assistant who is directly helping a person'), 'human-assistant persona guidance present');
-        assert.ok(s.includes('complete, natural sentences'), 'complete-sentence guidance present');
-        assert.ok(s.includes('connect related ideas'), 'connect-info guidance present');
-        assert.ok(s.includes('telegram style'), 'no-fragment (telegram style) rule present');
+        for (const old of [
+            'assistant who is directly helping a person',
+            'complete, natural sentences',
+            'connect related ideas',
+            'telegram style',
+            'warm, clear, direct and concise',
+            'Semoga membantu',
+            'Berikut adalah informasi yang Anda minta'
+        ]) {
+            assert.ok(!s.includes(old), 'old style rule absent: ' + old);
+        }
     }
 });
 
-test('core prompt: formatting stays restraint-first — paragraphs preferred, lists reserved for value', () => {
+test('core prompt: no formatting preferences injected', () => {
     const s = buildSystemPrompt();
-    assert.ok(s.includes('Use readable formatting only when useful'), 'formatting restraint rule kept');
-    assert.ok(s.includes('prefer natural paragraphs'), 'paragraphs preferred for explanations/tutorials');
-    assert.ok(s.includes('use a simple list only for items, steps, comparisons or numbers'), 'lists reserved for real value');
+    for (const old of [
+        'Use readable formatting only when useful',
+        'prefer natural paragraphs',
+        'use a simple list only for items, steps, comparisons or numbers',
+        'Markdown: use only',
+        'never "#" headings'
+    ]) {
+        assert.ok(!s.includes(old), 'old formatting rule absent: ' + old);
+    }
 });
 
 // ── INTENT guidance: soft style guidance, not forced templates ──
@@ -70,8 +83,8 @@ test('intent guidance: every block stays lightweight soft guidance (no template 
     }
 });
 
-// ── Engine integration: refined guidance reaches the real provider payload ──
-test('engine: howto query payload carries the explained-steps guidance', async () => {
+// ── Engine integration: payload carries minimal core + runtime, no forced guidance ──
+test('engine: howto query payload carries no forced howto guidance', async () => {
     let seenPrompt = '';
     const provider = createMockStreamingAiProvider({
         handler: (payload, onEvent) => {
@@ -84,12 +97,14 @@ test('engine: howto query payload carries the explained-steps guidance', async (
     await new Promise((resolve) => {
         engine.searchStream('Cara install Docker di Linux Mint', null, { onComplete: resolve, onError: () => resolve() });
     });
-    assert.ok(seenPrompt.includes('ordered steps numbered'), 'howto guidance in payload');
-    assert.ok(seenPrompt.includes('briefly explain each step'), 'explained-steps guidance in payload');
-    assert.ok(seenPrompt.includes('assistant who is directly helping a person'), 'core naturalness in payload');
+    assert.ok(!seenPrompt.includes('ordered steps numbered'), 'howto guidance not in payload');
+    assert.ok(!seenPrompt.includes('briefly explain each step'), 'explained-steps guidance not in payload');
+    assert.ok(!seenPrompt.includes('assistant who is directly helping a person'), 'old core style not in payload');
+    assert.ok(seenPrompt.includes(CORE_SYSTEM_PROMPT), 'minimal core present in payload');
+    assert.ok(seenPrompt.includes('Current date:'), 'runtime context still in payload');
 });
 
-test('engine: data query payload opens with a natural conclusion, not a raw table', async () => {
+test('engine: data query payload carries no forced data guidance', async () => {
     let seenPrompt = '';
     const provider = createMockStreamingAiProvider({
         handler: (payload, onEvent) => {
@@ -102,6 +117,6 @@ test('engine: data query payload opens with a natural conclusion, not a raw tabl
     await new Promise((resolve) => {
         engine.searchStream('Spesifikasi laptop ThinkPad X1', null, { onComplete: resolve, onError: () => resolve() });
     });
-    assert.ok(seenPrompt.includes('Open with one short natural conclusion'), 'data guidance in payload');
-    assert.ok(seenPrompt.includes(CORE_SYSTEM_PROMPT), 'core always present in payload');
+    assert.ok(!seenPrompt.includes('Open with one short natural conclusion'), 'data guidance not in payload');
+    assert.ok(seenPrompt.includes(CORE_SYSTEM_PROMPT), 'minimal core present in payload');
 });

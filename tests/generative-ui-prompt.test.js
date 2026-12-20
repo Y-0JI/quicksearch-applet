@@ -12,11 +12,12 @@ function fullPrompt() {
     return promptBuilder.buildSystemPrompt({ intent: { primary: 'simple', flags: {}, depth: 'normal' } });
 }
 
-// G3-1: normal Markdown fallback untouched
-test('G3-1: core prompt keeps Markdown default', () => {
+// G3-1: prompt leaves answer format to the model (no Markdown restriction, no JSON schema)
+test('G3-1: prompt does not restrict answer format to Markdown or JSON', () => {
     const p = fullPrompt();
-    assert.ok(p.indexOf('Markdown') !== -1, 'Markdown guidance present');
-    assert.ok(promptBuilder.CORE_SYSTEM_PROMPT.indexOf('Markdown') !== -1, 'core keeps Markdown');
+    assert.ok(p.indexOf('Markdown: use only') === -1, 'no markdown subset restriction');
+    assert.ok(p.indexOf('ui_type') === -1, 'structured UI guidance not injected');
+    assert.ok(promptBuilder.CORE_SYSTEM_PROMPT.indexOf('Markdown') === -1, 'core has no Markdown rule');
 });
 
 // G3-2: valid text_only envelope matches G0 contract
@@ -112,23 +113,24 @@ test('G7.6.1-1: no stale visual-card names outside supported list', () => {
     assert.ok(both.indexOf('news_card') === -1, 'no news_card type');
 });
 
-test('GROUNDED-CONF-1: conflict guidance exists with page-over-snippet rule', () => {
+test('GROUNDED-CONF-1: grounded prompt is reference context only, no page-over-snippet structure rule', () => {
     const p = promptBuilder.buildSystemPrompt({ intent: { primary: 'simple', flags: {}, depth: 'normal' }, grounded: true });
-    assert.ok(/differ/i.test(p), 'disagreement addressed');
-    assert.ok(p.indexOf('FULL PAGE CONTENT') !== -1 && p.indexOf('SNIPPET FALLBACK') !== -1, 'evidence tiers named');
-    assert.ok(/prefer FULL PAGE CONTENT over SNIPPET FALLBACK/i.test(p), 'page precedence present');
+    assert.ok(/reference material/i.test(p), 'reference-material note present');
+    assert.ok(!/prefer FULL PAGE CONTENT over SNIPPET FALLBACK/i.test(p), 'no forced evidence-tier rule');
+    assert.ok(p.indexOf('FULL PAGE CONTENT') === -1 && p.indexOf('SNIPPET FALLBACK') === -1, 'no evidence tier instruction');
 });
 
-test('GROUNDED-CONF-2: snippet-only and insufficient-evidence limits present, no second search', () => {
+test('GROUNDED-CONF-2: grounded prompt has no forced snippet/unverified/answer-shape rules', () => {
     const p = promptBuilder.buildSystemPrompt({ intent: { primary: 'simple', flags: {}, depth: 'normal' }, grounded: true });
-    assert.ok(/relies only on a snippet|only on a snippet/i.test(p), 'snippet-only limit present');
-    assert.ok(/remains unverified|insufficient/i.test(p), 'insufficient-evidence rule present');
-    assert.ok(/do not .* search again|no .* second search|without .* search/i.test(p), 'no second search');
+    assert.ok(!/relies only on a snippet|only on a snippet/i.test(p), 'no snippet-only label rule');
+    assert.ok(!/remains unverified|insufficient/i.test(p), 'no forced unverified wording');
+    assert.ok(!/search again/i.test(p), 'no search-again instruction');
 });
 
-test('GROUNDED-CONF-3: conflict guidance forces neither JSON nor card', () => {
+test('GROUNDED-CONF-3: grounded prompt forces neither JSON, card nor Markdown format', () => {
     const p = promptBuilder.buildSystemPrompt({ intent: { primary: 'explanation', flags: {}, depth: 'normal' }, grounded: true });
-    assert.ok(p.indexOf('Markdown') !== -1, 'Markdown default intact');
+    assert.ok(p.indexOf('Markdown') === -1, 'no Markdown format rule');
+    assert.ok(p.indexOf('JSON') === -1 && p.indexOf('ui_type') === -1, 'no JSON/card schema');
     const g = String(promptBuilder.GROUNDED_GUIDANCE);
     assert.ok(g.indexOf('JSON') === -1 && g.indexOf('ui_type') === -1, 'grounded block stays card-free');
 });

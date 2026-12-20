@@ -191,15 +191,18 @@ test('P14 source isolation: each assistant message keeps exactly its own sources
     assert.strictEqual(a.sources.length, 5, 'A unaffected after B mutation');
 });
 
-// ── P9/P15: system prompt forbids visible markers + keeps naturalization rules ──
-test('system prompt: no visible citation markers, naturalization + interpretation rules', () => {
+// ── P9/P15: style/citation prompt rules are no longer injected; cleanup handles markers ──
+test('system prompt: no citation-format instructions are injected', () => {
     const s = buildSystemPrompt();
-    assert.ok(!s.includes('Prefer citation at the end of the relevant paragraph'), 'old inline-citation instruction gone');
-    assert.ok(!s.includes('Avoid excessive stacks like [1][2][3][4]'), 'marker-stack instruction gone');
-    assert.ok(s.includes('do not print citation markers'), 'no visible markers rule present');
-    assert.ok(s.includes('Do not expose internal search indexes'), 'no internal metadata rule present');
-    assert.ok(s.includes('visible answer'), 'visible answer concept present');
-    assert.ok(s.includes('unsupported facts'), 'no unsupported facts rule present');
-    assert.ok(s.includes('Distinguish factual data from interpretation'), 'interpretation rule present');
-    assert.ok(s.includes('buy/sell or market predictions'), 'no-prediction guard present');
+    for (const old of [
+        'Prefer citation at the end of the relevant paragraph',
+        'Avoid excessive stacks like [1][2][3][4]',
+        'do not print citation markers',
+        'Do not expose internal search indexes',
+        'Distinguish factual data from interpretation',
+        'buy/sell or market predictions'
+    ]) {
+        assert.ok(!s.includes(old), 'old prompt rule absent: ' + old);
+    }
+    assert.ok(s.includes('web_search'), 'minimal core still present');
 });
