@@ -11,6 +11,8 @@ const __loader = (function () {
 })();
 
 const Gio = __loader.gi('Gio');
+const GioUnix = __loader.gi('GioUnix');
+const DesktopAppInfo = (GioUnix && GioUnix.DesktopAppInfo) ? GioUnix.DesktopAppInfo : Gio.DesktopAppInfo;
 const Main = __loader.cinnamon('ui.main');
 const Cinnamon = __loader.gi('Cinnamon');
 
@@ -67,12 +69,12 @@ function createAppProvider(helpers) {
     function buildIndex() {
         index = [];
         settingsApps = new Set();
-        const apps = appsys.get_all(false);
+        const apps = appsys.get_all();
         for (let i = 0; i < apps.length; i++) {
             const app = apps[i];
             const id = app.get_id();
             if (!id) continue;
-            const info = Gio.DesktopAppInfo.new(id);
+            const info = DesktopAppInfo.new(id);
             if (_isInternalFileLauncher(id, info)) continue;
             let execLine = '';
             try { execLine = info && info.get_string ? String(info.get_string("Exec") || '') : ''; } catch (e) {}

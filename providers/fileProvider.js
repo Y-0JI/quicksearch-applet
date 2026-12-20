@@ -178,7 +178,7 @@ function _iconForPath(path) {
         if (t === Gio.FileType.DIRECTORY) return 'folder-symbolic';
     } catch (e) {}
     try {
-        const [type] = Gio.content_type_guess(path, null, 0);
+        const [type] = Gio.content_type_guess(path, null);
         const icon = Gio.content_type_get_icon(type);
         if (icon) return icon;
     } catch (e) {}

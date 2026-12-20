@@ -10,6 +10,9 @@ const Settings = imports.ui.settings;
 const St = imports.gi.St;
 const Clutter = imports.gi.Clutter;
 const Gio = imports.gi.Gio;
+let GioUnix = null;
+try { GioUnix = imports.gi.GioUnix; } catch (e) {}
+const DesktopAppInfo = (GioUnix && GioUnix.DesktopAppInfo) ? GioUnix.DesktopAppInfo : Gio.DesktopAppInfo;
 const GLib = imports.gi.GLib;
 const GObject = imports.gi.GObject;
 const Pango = imports.gi.Pango;
@@ -248,7 +251,7 @@ class QuickSearchOverlay extends ModalDialog.ModalDialog {
         });
         try { this._composerEntry.clutter_text.set_cursor_visible(true); } catch (e) {}
         try {
-            this._composerPlus = new St.Icon({ icon_name: "list-add-symbolic", icon_size: 12, icon_type: St.IconType.SYMBOLIC, style_class: "quicksearch-ai-composer-plus" });
+            this._composerPlus = new St.Label({ text: "\u2726", style_class: "quicksearch-ai-composer-plus", y_align: St.Align.MIDDLE });
             this._composerWell.add(this._composerPlus);
         } catch (e) {
             try { global.log("[quicksearch@yoji] composer plus icon init failed: " + e); } catch (e2) {}
@@ -258,10 +261,8 @@ class QuickSearchOverlay extends ModalDialog.ModalDialog {
         try {
             const _sendIcon = new St.Icon({ icon_name: "mail-send-symbolic", icon_size: 16, icon_type: St.IconType.SYMBOLIC, style_class: "quicksearch-ai-send-icon" });
             try { _sendIcon.icon_name = "go-next-symbolic"; } catch (e2) {}
-            const _sendFallback = new St.Label({ text: "\u27A4", style_class: "quicksearch-ai-send-label" });
             const _sendBox = new St.BoxLayout({ style_class: "quicksearch-ai-send-content", vertical: false });
             try { _sendBox.add(_sendIcon); } catch (e) {}
-            try { _sendBox.add(_sendFallback); } catch (e) {}
             this._composerSend.set_child(_sendBox);
             this._composerSendIcon = _sendIcon;
         } catch (e) {
@@ -289,11 +290,24 @@ class QuickSearchOverlay extends ModalDialog.ModalDialog {
         // New Chat lives as the chat pane's own header; the pane itself includes:
         // [New Chat] / dedicated conversation scroll / composer.
         this._aiHeader = new St.BoxLayout({ style_class: "quicksearch-ai-chat-header", vertical: false, visible: false });
+        // UI v2: brand mark on the left; Search switch + New Chat on the right.
+        this._aiBrand = new St.BoxLayout({ style_class: "quicksearch-ai-brand", vertical: false });
+        const _brandIcon = new St.Label({ text: "\u2726", style_class: "quicksearch-ai-brand-icon", y_align: St.Align.MIDDLE });
+        const _brandTitle = new St.Label({ text: _("QuickSearch AI"), style_class: "quicksearch-ai-brand-title", y_align: St.Align.MIDDLE });
+        try { this._aiBrand.add(_brandIcon); this._aiBrand.add(_brandTitle); } catch (e) {}
+        try { this._aiHeader.add(this._aiBrand); } catch (e) {}
+        this._aiSearchSwitch = new St.Button({ style_class: "quicksearch-ai-header-mode", can_focus: false, reactive: true, track_hover: true });
+        const _switchBox = new St.BoxLayout({ style_class: "quicksearch-ai-header-mode-content", vertical: false });
+        const _switchIcon = new St.Icon({ icon_name: "edit-find-symbolic", icon_size: 14, icon_type: St.IconType.SYMBOLIC, style_class: "quicksearch-ai-header-mode-icon", y_align: St.Align.MIDDLE });
+        const _switchLabel = new St.Label({ text: _("Search"), style_class: "quicksearch-ai-header-mode-label", y_align: St.Align.MIDDLE });
+        try { _switchBox.add(_switchIcon); _switchBox.add(_switchLabel); } catch (e) {}
+        try { this._aiSearchSwitch.set_child(_switchBox); } catch (e) {}
         this._resetButton = new St.Button({ style_class: "quicksearch-ai-reset", can_focus: false, reactive: true, track_hover: true });
         const _newLabel = new St.Label({ text: _("\u271a New Chat"), style_class: "quicksearch-ai-reset-label" });
         try { this._resetButton.set_child(_newLabel); } catch (e) {}
         const _headerGap = new St.Widget({ x_expand: true, y_expand: false });
         this._aiHeader.add(_headerGap, { expand: true });
+        try { this._aiHeader.add(this._aiSearchSwitch); } catch (e) {}
         this._aiHeader.add(this._resetButton);
         // REBUILD: the AI conversation owns a DEDICATED scroll surface (aiResultsBox +
         // _aiScroll) packed between the chat header and the composer. It is never the
@@ -301,7 +315,7 @@ class QuickSearchOverlay extends ModalDialog.ModalDialog {
         // cannot detach or re-insert actors and cannot shift the layout.
         // (2026-09-14: the decorative idle/empty-state box was removed per feedback —
         // ai-input now shows the composer alone.)
-        this.aiResultsBox = new St.BoxLayout({ vertical: true });
+        this.aiResultsBox = new St.BoxLayout({ vertical: true, style_class: "quicksearch-ai-thread" });
         this._aiScroll = new St.ScrollView({
             style_class: "quicksearch-results",
             x_fill: true, y_fill: false,
@@ -348,6 +362,10 @@ class QuickSearchOverlay extends ModalDialog.ModalDialog {
             });
             this._resetButton.connect("clicked", () => {
                 try { this._applet._resetConversation(); } catch (e) {}
+                return Clutter.EVENT_STOP;
+            });
+            this._aiSearchSwitch.connect("clicked", () => {
+                try { this._applet._goToSearchMode(); } catch (e) {}
                 return Clutter.EVENT_STOP;
             });
             this._aiEditCancel.connect("clicked", () => {
@@ -2154,11 +2172,12 @@ class QuickSearchApplet extends Applet.IconApplet {
         // dual-layout alignment (same belt & suspenders as the sources button): legacy
         // St.BoxLayout honors add() props; the Clutter-based one needs child_set_property
         const _alignChild = (container, child, align) => {
-            try { container.add(child, { x_align: align, x_fill: false }); } catch (e) { try { container.add_child(child); } catch (e2) {} }
+            const boxAlign = align === St.Align.END ? Clutter.BoxAlignment.END : (align === St.Align.MIDDLE ? Clutter.BoxAlignment.CENTER : Clutter.BoxAlignment.START);
+            try { container.add(child, { x_align: boxAlign, x_fill: false }); } catch (e) { try { container.add_child(child); } catch (e2) {} }
             try {
                 if (container.layout_manager && typeof container.layout_manager.child_set_property === 'function') {
                     container.layout_manager.child_set_property(container, child, 'x-fill', false);
-                    container.layout_manager.child_set_property(container, child, 'x-align', align === St.Align.END ? Clutter.ActorAlign.END : (align === St.Align.MIDDLE ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START));
+                    container.layout_manager.child_set_property(container, child, 'x-align', boxAlign);
                 }
             } catch (e) {}
         };
@@ -2186,6 +2205,12 @@ class QuickSearchApplet extends Applet.IconApplet {
                         // outgrow the clamped bubble width below
                         if (typeof ct.set_line_wrap_mode === 'function') ct.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR);
                     } catch (e) {}
+                    // Attach the block to the stage tree BEFORE measuring the label: an
+                    // unparented StLabel has no theme node, so get_preferred_width logs an
+                    // St-CRITICAL and returns a wrong natural width.
+                    bubble.add(lbl);
+                    block.add(bubble);
+                    _alignChild(ov.aiResultsBox, block, St.Align.END);
                     try {
                         // Deterministic bubble width: pin BOTH the label and the painted
                         // bubble. An unconstrained wrapping label negotiates its width
@@ -2211,8 +2236,6 @@ class QuickSearchApplet extends Applet.IconApplet {
                             if (Number(natH) > 0) lbl.set_height(Math.round(natH));
                         } catch (e) {}
                     } catch (e) {}
-                    bubble.add(lbl);
-                    block.add(bubble);
                     const uid = msg.id;
                     // Resend is CONDITIONAL: only when THIS message's own paired assistant
                     // answer actually failed (status 'error'). Success, cancellation,
@@ -2239,8 +2262,7 @@ class QuickSearchApplet extends Applet.IconApplet {
                             this._resendUserMessage(uid);
                         }, tipBucket));
                     }
-                    try { block.add(actionsRow, { x_align: St.Align.END }); } catch (e) { try { block.add_child(actionsRow); } catch (e2) {} }
-                    _alignChild(ov.aiResultsBox, block, St.Align.END);
+                    _alignChild(block, actionsRow, St.Align.END);
                     if (this._aiMsgActors) this._aiMsgActors[uid] = block;
                 } catch (e) {}
             } else if (msg.role === 'assistant') {
@@ -2898,7 +2920,7 @@ class QuickSearchApplet extends Applet.IconApplet {
         env.canUninstall = false;
         try { env.canUninstall = GLib.file_test("/usr/bin/cinnamon-remove-application", GLib.FileTest.EXISTS); } catch (e) {}
         env.getUserDesktopDir = () => { try { return FileUtils ? FileUtils.getUserDesktopDir() : null; } catch (e) { return null; } };
-        env.getAppFilename = (appId) => { try { const inf = Gio.DesktopAppInfo.new(appId); return inf ? inf.get_filename() : null; } catch (e) { return null; } };
+        env.getAppFilename = (appId) => { try { const inf = DesktopAppInfo.new(appId); return inf ? inf.get_filename() : null; } catch (e) { return null; } };
         env.isFavorite = (appId) => { try { return AppFavorites ? AppFavorites.getAppFavorites().isFavorite(appId) : false; } catch (e) { return false; } };
         env.addFavorite = (appId) => { try { AppFavorites.getAppFavorites().addFavorite(appId); } catch (e) {} };
         env.removeFavorite = (appId) => { try { AppFavorites.getAppFavorites().removeFavorite(appId); } catch (e) {} };
@@ -2934,7 +2956,7 @@ class QuickSearchApplet extends Applet.IconApplet {
                             if (sys && sys.lookup_app) recognized = !!sys.lookup_app(appId);
                         }
                         if (!recognized) {
-                            try { const inf = Gio.DesktopAppInfo.new(appId); if (inf) recognized = true; } catch (e2) {}
+                            try { const inf = DesktopAppInfo.new(appId); if (inf) recognized = true; } catch (e2) {}
                         }
                     } catch (e) {}
                     if (!recognized) return true;

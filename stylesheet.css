@@ -170,36 +170,40 @@
 }
 .quicksearch-mode-button.quicksearch-mode-active .quicksearch-mode-icon { opacity: 1.0; }
 
-.quicksearch-ai-loading, .quicksearch-ai-answer, .quicksearch-ai-error { padding: 8px 10px; font-size: 10pt; }
-.quicksearch-ai-error { color: rgba(255,120,120,0.90); }
 
+.quicksearch-ai-loading, .quicksearch-ai-answer, .quicksearch-ai-error { padding: 8px 10px; font-size: 10pt; }
 
 .quicksearch-ai-sources-button {
-    margin-top: 4px;
-    padding: 3px 9px;
-    border-radius: 12px;
-    border: none;
-    background: none;
+    margin-top: 2px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(103, 232, 249, 0.20);
+    background-color: rgba(56, 189, 248, 0.09);
 }
 .quicksearch-ai-sources-button:hover {
-    background-color: rgba(255,255,255,0.07);
+    background-color: rgba(56, 189, 248, 0.17);
+    border-color: rgba(103, 232, 249, 0.35);
 }
 .quicksearch-ai-sources-button-content { spacing: 6px; }
-.quicksearch-ai-sources-button-icon { color: rgba(255,255,255,0.55); }
-.quicksearch-ai-sources-button-label { font-size: 8.5pt; color: rgba(255,255,255,0.70); }
+.quicksearch-ai-sources-button-icon { color: rgba(103, 232, 249, 0.85); }
+.quicksearch-ai-sources-button-label {
+    font-size: 8.5pt;
+    color: rgba(207, 238, 246, 0.92);
+}
 
 .quicksearch-sources-popover {
-    padding: 8px;
+    padding: 10px;
     spacing: 6px;
-    background-color: rgba(21, 28, 36, 0.98);
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.50);
+    background-color: rgba(18, 24, 36, 0.98);
+    border: 1px solid rgba(148, 163, 255, 0.22);
+    border-radius: 16px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
 }
 .quicksearch-sources-popover-header {
-    font-size: 8.5pt;
-    font-weight: bold;
-    color: rgba(255,255,255,0.55);
+    font-size: 8pt;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: rgba(165, 180, 252, 0.72);
     padding: 0 4px 4px 4px;
 }
 .quicksearch-sources-popover-scroll {
@@ -207,102 +211,82 @@
 }
 .quicksearch-sources-popover-list { spacing: 4px; }
 .quicksearch-sources-popover-row {
-    padding: 6px 8px;
-    border-radius: 8px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.0);
 }
 .quicksearch-sources-popover-row:hover {
-    background-color: rgba(255,255,255,0.06);
+    background-color: rgba(99, 102, 241, 0.14);
+    border-color: rgba(129, 140, 248, 0.20);
 }
 .quicksearch-sources-popover-title {
     font-size: 9pt;
-    color: rgba(76, 127, 195, 0.95);
+    color: rgba(199, 213, 255, 0.96);
 }
 .quicksearch-sources-popover-domain {
     font-size: 8pt;
-    color: rgba(255,255,255,0.45);
+    color: rgba(148, 163, 184, 0.68);
 }
 
-/* ── AI chat: reference-aligned message layout ────────────────────────────
-   User messages = right-aligned filled bubbles (like ChatGPT). Assistant
-   messages = plain left-aligned text under an avatar + model name row.
-   The thread reads as one continuous conversation, no per-turn cards. */
+/* ── AI chat: indigo user bubble, right-aligned actions ─────────────────── */
 .quicksearch-ai-user-block {
-    padding: 2px 6px 0 6px;
-    border-radius: 14px;
+    padding: 2px 4px 0 4px;
     background-color: rgba(255, 255, 255, 0.0);
+    border-radius: 18px;
     x-align: END;
 }
-
 .quicksearch-ai-user-block:hover {
-    background-color: rgba(255, 255, 255, 0.03);
+    background-color: rgba(255, 255, 255, 0.025);
 }
-
-/* the bubble itself: filled accent surface, max readability, rounded like
-   modern chat apps (sharp corner toward the sender side) */
 .quicksearch-ai-user-bubble {
-    padding: 7px 12px 8px 12px;
-    background-color: rgba(38, 84, 158, 0.92);
-    border-radius: 16px 16px 4px 16px;
+    padding: 8px 12px 9px 12px;
+    background-color: rgba(88, 101, 242, 0.95);
+    border-radius: 18px 18px 5px 18px;
+    box-shadow: 0 3px 12px rgba(67, 56, 202, 0.28);
     x-align: END;
 }
-
 .quicksearch-ai-user {
-    padding: 0;
     font-size: 10pt;
-    font-weight: normal;
-    color: rgba(255, 255, 255, 0.97);
+    color: rgba(255, 255, 255, 0.98);
 }
-
 .quicksearch-ai-user-editing {
     background-color: rgba(255, 196, 0, 0.07);
-    border-radius: 14px;
+    border-radius: 18px;
 }
-
 .quicksearch-ai-user-editing:hover {
     background-color: rgba(255, 196, 0, 0.10);
 }
-
 .quicksearch-ai-user-editing .quicksearch-ai-user-bubble {
-    background-color: rgba(122, 92, 20, 0.85);
-    border-radius: 16px 16px 4px 16px;
+    background-color: rgba(120, 91, 22, 0.88);
+    border-radius: 18px 18px 5px 18px;
 }
 
-/* utility actions hover in under the bubble, right-aligned (user side) */
 .quicksearch-ai-msg-actions {
     spacing: 4px;
     padding: 4px 6px 3px 10px;
     x-align: END;
 }
-
-/* answer footer row — pinned to the right edge under the answer: Sources (n)
-   sits first, Copy button right beside it in the same row */
 .quicksearch-ai-answer-actions {
-    spacing: 6px;
-    padding: 2px 8px 4px 10px;
+    spacing: 4px;
+    padding: 0 2px 2px 10px;
     x-align: END;
 }
-
 .quicksearch-ai-action-icon-btn {
-    width: 22px;
-    height: 22px;
+    width: 25px;
+    height: 25px;
     padding: 0;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.0);
     background-color: rgba(255, 255, 255, 0.0);
 }
-
-.quicksearch-ai-action-icon-btn-icon {
-    color: rgba(255, 255, 255, 0.55);
-}
-
+.quicksearch-ai-action-icon-btn-icon { color: rgba(180, 194, 216, 0.68); }
 .quicksearch-ai-action-icon-btn:hover {
-    background-color: rgba(255, 255, 255, 0.10);
+    background-color: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.08);
 }
-
 .quicksearch-ai-action-icon-btn:hover .quicksearch-ai-action-icon-btn-icon {
-    color: rgba(255, 255, 255, 0.92);
+    color: rgba(255, 255, 255, 0.96);
 }
-
 
 .quicksearch-content-area {
     spacing: 0;
@@ -333,19 +317,20 @@
 }
 
 .quicksearch-ai-pane {
-    background-color: rgba(19, 26, 32, 0.98);
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 18px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
-    padding: 10px;
+    background-color: rgba(15, 21, 31, 0.98);
+    border: 1px solid rgba(148, 163, 255, 0.17);
+    border-radius: 20px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.50);
+    padding: 12px 10px 10px 10px;
     spacing: 6px;
 }
 
 .quicksearch-ai-pane .quicksearch-ai-chat-header {
-    spacing: 6px;
-    padding: 0 2px 6px 2px;
+    spacing: 8px;
+    padding: 2px 2px 10px 2px;
     background: none;
     border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 0;
     box-shadow: none;
 }
@@ -355,46 +340,80 @@
     border: none;
     border-radius: 0;
     box-shadow: none;
-    /* same breathing room as the regular search results box (reference) */
-    padding: 6px 5px;
+    padding: 2px 2px;
 }
 
 /* scrollbar = theme default, identical to the regular search results scroll */
 
 .quicksearch-ai-chat-header {
-    spacing: 6px;
-    padding: 0 2px 4px 2px;
+    spacing: 8px;
+    padding: 2px 2px 10px 2px;
     background: none;
     border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.quicksearch-ai-brand { spacing: 8px; }
+.quicksearch-ai-brand-icon {
+    font-size: 10pt;
+    color: rgba(238, 242, 255, 0.98);
+    background-color: rgba(99, 102, 241, 0.92);
+    border-radius: 999px;
+    padding: 2px 7px 3px 7px;
+}
+.quicksearch-ai-brand-title {
+    font-size: 9.5pt;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: rgba(224, 231, 255, 0.92);
 }
 
 .quicksearch-ai-header-mode {
-    padding: 2px 10px;
+    padding: 4px 12px;
     border-radius: 999px;
-    border: none;
-    background: none;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background-color: rgba(255, 255, 255, 0.04);
 }
-
-.quicksearch-ai-header-mode-content {
-    spacing: 5px;
-}
-
-.quicksearch-ai-header-mode-icon {
-    color: rgba(226, 231, 240, 0.70);
-}
-
+.quicksearch-ai-header-mode-content { spacing: 6px; }
+.quicksearch-ai-header-mode-icon { color: rgba(196, 208, 228, 0.78); }
 .quicksearch-ai-header-mode-label {
     font-size: 8.5pt;
-    color: rgba(226, 231, 240, 0.76);
+    font-weight: 500;
+    color: rgba(216, 224, 238, 0.88);
 }
-
 .quicksearch-ai-header-mode:hover {
-    background-color: rgba(255, 255, 255, 0.09);
+    background-color: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.16);
 }
-
 .quicksearch-ai-header-mode:hover .quicksearch-ai-header-mode-label,
 .quicksearch-ai-header-mode:hover .quicksearch-ai-header-mode-icon {
-    color: rgba(255, 255, 255, 0.95);
+    color: rgba(255, 255, 255, 0.98);
+}
+
+.quicksearch-ai-reset {
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(129, 140, 248, 0.34);
+    background-color: rgba(99, 102, 241, 0.16);
+}
+.quicksearch-ai-reset-label {
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: rgba(199, 210, 254, 0.96);
+}
+.quicksearch-ai-reset:hover {
+    background-color: rgba(99, 102, 241, 0.30);
+    border-color: rgba(129, 140, 248, 0.55);
+}
+.quicksearch-ai-reset:hover .quicksearch-ai-reset-label {
+    color: rgba(238, 242, 255, 0.98);
+}
+
+.quicksearch-ai-thread {
+    spacing: 10px;
+    padding: 4px 2px 4px 2px;
 }
 
 .quicksearch-scroll-attached {
@@ -404,9 +423,9 @@
 }
 
 .quicksearch-ai-composer {
-    padding: 0 2px 4px 2px;
-    spacing: 4px;
-    margin-top: 4px;
+    padding: 2px 2px 2px 2px;
+    spacing: 6px;
+    margin-top: 2px;
     background: none;
     border: none;
     border-radius: 0;
@@ -415,147 +434,148 @@
 
 .quicksearch-ai-composer-editrow {
     spacing: 8px;
-    padding: 0 2px 2px 2px;
+    padding: 0 6px 4px 6px;
 }
-
 .quicksearch-ai-composer-editlabel {
-    font-size: 9pt;
-    color: rgba(255, 196, 0, 0.95);
+    font-size: 8.5pt;
+    color: rgba(253, 230, 138, 0.92);
 }
-
 .quicksearch-ai-composer-editcancel {
-    padding: 2px 8px;
+    padding: 2px 9px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 196, 0, 0.35);
-    background-color: rgba(255, 196, 0, 0.10);
+    border: 1px solid rgba(251, 191, 36, 0.30);
+    background-color: rgba(251, 191, 36, 0.10);
 }
-
 .quicksearch-ai-composer-editcancel-label {
-    font-size: 9pt;
-    color: rgba(255, 214, 90, 0.95);
+    font-size: 8.5pt;
+    color: rgba(253, 230, 138, 0.95);
 }
-
 .quicksearch-ai-composer-editcancel:hover {
-    background-color: rgba(255, 196, 0, 0.24);
+    background-color: rgba(251, 191, 36, 0.22);
 }
 
-.quicksearch-ai-stop, .quicksearch-ai-reset {
-    padding: 4px 13px;
-    border-radius: 999px;
-    border: none;
-    background-color: rgba(255, 255, 255, 0.07);
-}
-
-.quicksearch-ai-stop-label { font-size: 8.5pt; color: rgba(255,140,140,0.95); }
-.quicksearch-ai-stop:hover { background-color: rgba(255,80,80,0.16); }
-.quicksearch-ai-reset-label { font-size: 8.5pt; color: rgba(226,231,240,0.80); }
-.quicksearch-ai-reset:hover { background-color: rgba(255,255,255,0.12); }
-
-.quicksearch-ai-composer-row {
-    spacing: 0;
-}
+.quicksearch-ai-composer-row { spacing: 0; }
 
 .quicksearch-ai-composer-well {
-    spacing: 8px;
-    padding: 6px 8px 6px 14px;
-    background-color: rgba(21, 28, 36, 0.98);
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 14px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    spacing: 10px;
+    padding: 8px 8px 8px 14px;
+    background-color: rgba(11, 16, 25, 0.96);
+    border: 1px solid rgba(148, 163, 255, 0.18);
+    border-radius: 22px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
 }
-
+.quicksearch-ai-composer-focused .quicksearch-ai-composer-well {
+    border-color: rgba(129, 140, 248, 0.65);
+    box-shadow: 0 0 14px rgba(99, 102, 241, 0.30);
+}
 .quicksearch-ai-composer-entry {
-    padding: 8px 8px;
-    font-size: 11pt;
-    color: rgba(255, 255, 255, 0.96);
+    padding: 6px 4px;
+    font-size: 10.5pt;
+    color: rgba(255, 255, 255, 0.97);
     background-color: rgba(0, 0, 0, 0);
     border: none;
     border-radius: 0;
-    caret-color: rgba(255, 255, 255, 0.90);
+    caret-color: rgba(199, 210, 254, 0.95);
     caret-size: 1px;
     selected-color: rgba(0, 0, 0, 0.85);
-    selection-background-color: rgba(255, 255, 255, 0.85);
+    selection-background-color: rgba(199, 210, 254, 0.92);
+}
+.quicksearch-ai-composer-plus {
+    font-size: 11pt;
+    color: rgba(165, 180, 252, 0.86);
+    padding: 0 2px;
 }
 
 .quicksearch-ai-send {
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
-    min-height: 34px;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
     padding: 0;
     border-radius: 999px;
     border: none;
-    background-color: rgba(46, 104, 200, 1.0);
+    background-color: rgb(99, 102, 241);
+    box-shadow: 0 3px 10px rgba(79, 70, 229, 0.34);
 }
-
 .quicksearch-ai-send-content { spacing: 0; }
-
-.quicksearch-ai-send-icon {
-    color: rgba(255,255,255,1.0);
-}
-
-.quicksearch-ai-send-label {
-    font-size: 12pt;
-    color: rgba(255, 255, 255, 1.0);
-}
-
+.quicksearch-ai-send-icon { color: rgba(255, 255, 255, 1.0); }
+.quicksearch-ai-send-label { font-size: 11pt; color: rgba(255, 255, 255, 1.0); }
 .quicksearch-ai-send:hover {
-    background-color: rgba(64, 125, 220, 1.0);
+    background-color: rgb(124, 130, 250);
+    box-shadow: 0 3px 14px rgba(99, 102, 241, 0.48);
+}
+.quicksearch-ai-send-disabled {
+    background-color: rgba(255, 255, 255, 0.07);
+    box-shadow: none;
+    opacity: 0.42;
+}
+.quicksearch-ai-stop {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(248, 113, 113, 0.30);
+    background-color: rgba(127, 29, 29, 0.22);
+}
+.quicksearch-ai-stop-label {
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: rgba(254, 202, 202, 0.95);
+}
+.quicksearch-ai-stop:hover {
+    background-color: rgba(127, 29, 29, 0.42);
+    border-color: rgba(248, 113, 113, 0.52);
 }
 
-.quicksearch-ai-send-disabled {
-    background-color: rgba(255, 255, 255, 0.08);
-    opacity: 0.45;
-}
-/* friendly empty state (removed 2026-09-14 per feedback — rules kept empty; the
-   ai-input surface is the composer alone now) */
+/* friendly empty state (removed 2026-09-14 per feedback — rules kept empty;
+   the ai-input surface is the composer alone now) */
 
 .quicksearch-ai-error {
-    margin: 2px 8px 6px 8px;
-    padding: 8px 12px;
+    margin: 4px 8px 8px 8px;
+    padding: 10px 14px;
     font-size: 9.5pt;
-    color: rgba(255, 140, 140, 0.95);
-    background-color: rgba(190, 40, 40, 0.12);
-    border: 1px solid rgba(255, 90, 90, 0.22);
-    border-radius: 10px;
+    color: rgba(254, 202, 202, 0.96);
+    background-color: rgba(127, 29, 29, 0.26);
+    border: 1px solid rgba(248, 113, 113, 0.28);
+    border-radius: 14px;
 }
 
 .quicksearch-ai-truncated {
-    margin: 0 8px 6px 8px;
-    padding: 5px 12px;
+    margin: 2px 8px 8px 8px;
+    padding: 6px 12px;
     font-size: 8.5pt;
     font-style: italic;
-    color: rgba(255, 220, 120, 0.90);
-    background-color: rgba(190, 140, 20, 0.10);
-    border-radius: 8px;
+    color: rgba(253, 230, 138, 0.92);
+    background-color: rgba(180, 130, 20, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.18);
+    border-radius: 10px;
 }
 
-/* assistant turn: avatar + model name above plain flowing answer text */
+/* assistant turn: circular sparkle badge + name, calm readable body */
 .quicksearch-ai-assistant-header {
-    spacing: 7px;
-    padding: 6px 8px 2px 8px;
+    spacing: 8px;
+    padding: 4px 8px 2px 8px;
     x-align: START;
 }
-
 .quicksearch-ai-avatar {
-    font-size: 11pt;
-    color: rgba(140, 180, 255, 0.95);
+    font-size: 9.5pt;
+    color: rgba(224, 231, 255, 0.98);
+    background-color: rgba(99, 102, 241, 0.28);
+    border: 1px solid rgba(129, 140, 248, 0.42);
+    border-radius: 999px;
+    padding: 2px 7px 3px 7px;
 }
-
 .quicksearch-ai-assistant-name {
     font-size: 9pt;
-    font-weight: bold;
-    color: rgba(226, 231, 240, 0.62);
-    padding-top: 2px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    color: rgba(199, 210, 254, 0.82);
+    padding-top: 3px;
 }
-
 .quicksearch-ai-answer-block {
     x-align: START;
 }
-
 .quicksearch-ai-answer-md {
-    padding: 2px 8px 10px 8px;
-    spacing: 4px;
+    padding: 2px 8px 8px 10px;
+    spacing: 5px;
 }
 .quicksearch-ai-md-text,
 .quicksearch-ai-md-list,
@@ -563,12 +583,12 @@
     font-size: 10pt;
 }
 .quicksearch-ai-md-text {
-    padding: 0 8px;
-    color: rgba(242, 243, 245, 0.94);
+    padding: 1px 4px 1px 4px;
+    color: rgba(236, 241, 248, 0.95);
 }
 .quicksearch-ai-md-list {
-    padding-left: 10px;
-    color: rgba(242, 243, 245, 0.94);
+    padding-left: 12px;
+    color: rgba(236, 241, 248, 0.95);
 }
 .quicksearch-ai-md-code {
     font-family: monospace;
@@ -717,90 +737,98 @@
     border-color: rgba(25, 83, 169, 0.45);
 }
 
-.quicksearch-ai-composer-focused .quicksearch-ai-composer-well {
-    border-color: rgba(25, 83, 169, 0.35);
-}
-
 .quicksearch-ai-answer-heading {
     padding: 8px 10px 4px 10px;
     font-size: 8.5pt;
     font-weight: bold;
     letter-spacing: 0.3px;
-    color: rgba(76, 127, 195, 0.95);
+    color: rgba(165, 180, 252, 0.85);
 }
 
 .quicksearch-ai-loading {
     padding: 12px 14px;
     font-size: 9pt;
-    color: rgba(255,255,255,0.50);
+    color: rgba(186, 198, 216, 0.62);
 }
 
-/* Thinking-only: compact inline row, no timer/animation (static dots). */
+/* Thinking-only: compact assistant-side pill, static dots until first token. */
+.quicksearch-ai-loading.quicksearch-ai-thinking {
+    spacing: 8px;
+    padding: 10px 14px;
+    margin: 2px 8px 4px 8px;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 14px 14px 14px 4px;
+    x-align: START;
+}
 .quicksearch-ai-thinking { spacing: 7px; padding: 8px 10px; }
-.quicksearch-ai-thinking-icon { font-size: 10pt; color: rgba(196,181,253,0.95); padding: 0; }
-.quicksearch-ai-thinking-label { font-size: 9.5pt; font-style: italic; color: rgba(255,255,255,0.55); padding: 1px 0 0 0; }
+.quicksearch-ai-thinking-icon { font-size: 10pt; color: rgba(165, 180, 252, 0.96); padding: 0; }
+.quicksearch-ai-thinking-label {
+    font-size: 9.5pt;
+    font-style: italic;
+    color: rgba(203, 213, 225, 0.68);
+    padding: 1px 0 0 0;
+}
 .quicksearch-ai-thinking-dots { spacing: 3px; padding: 2px 0 0 4px; }
 .quicksearch-ai-thinking-dot { font-size: 7pt; padding: 0; }
-.quicksearch-ai-thinking-dot-1 { color: rgba(255,255,255,0.60); }
-.quicksearch-ai-thinking-dot-2 { color: rgba(255,255,255,0.38); }
-.quicksearch-ai-thinking-dot-3 { color: rgba(255,255,255,0.22); }
+.quicksearch-ai-thinking-dot-1 { color: rgba(165, 180, 252, 0.95); }
+.quicksearch-ai-thinking-dot-2 { color: rgba(129, 140, 248, 0.62); }
+.quicksearch-ai-thinking-dot-3 { color: rgba(99, 102, 241, 0.38); }
 
 .quicksearch-ai-md-codebox {
-    background-color: rgba(0, 0, 0, 0.32);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 12px;
-    margin: 4px 8px 6px 8px;
+    background-color: rgba(8, 12, 20, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    margin: 4px 8px 8px 8px;
 }
 .quicksearch-ai-md-code-header {
-    padding: 6px 8px 2px 10px;
+    padding: 7px 8px 4px 12px;
     spacing: 6px;
+    background-color: rgba(255, 255, 255, 0.03);
+    border-radius: 14px 14px 0 0;
 }
 .quicksearch-ai-md-code-lang {
-    font-size: 8.5pt;
+    font-size: 8pt;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.45);
+    letter-spacing: 0.4px;
+    color: rgba(147, 197, 253, 0.78);
 }
 .quicksearch-ai-md-code-scroll {
     background: none;
     border: none;
-    padding: 2px 0 8px 0;
+    padding: 4px 0 9px 0;
 }
 .quicksearch-ai-md-code-body {
-    padding: 0 10px 0 10px;
+    padding: 0 12px;
     spacing: 0;
 }
 .quicksearch-ai-md-code-line {
     font-family: monospace;
-    font-size: 10pt;
-    color: rgba(242, 243, 245, 0.94);
+    font-size: 9.5pt;
+    color: rgba(226, 232, 240, 0.95);
     padding: 1px 0;
 }
 .quicksearch-ai-md-code-copy {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.0);
     background-color: rgba(255, 255, 255, 0.0);
 }
 .quicksearch-ai-md-code-copy:hover {
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(99, 102, 241, 0.22);
+    border-color: rgba(129, 140, 248, 0.28);
 }
-.quicksearch-ai-md-code-copy-icon {
-    color: rgba(255, 255, 255, 0.55);
-}
+.quicksearch-ai-md-code-copy-icon { color: rgba(180, 194, 216, 0.68); }
 .quicksearch-ai-md-code-copy:hover .quicksearch-ai-md-code-copy-icon {
-    color: rgba(255, 255, 255, 0.95);
+    color: rgba(238, 242, 255, 0.98);
 }
 
 .quicksearch-ai-sources-wrap {
     spacing: 6px;
-    padding: 0 0 0 0;
+    padding: 0;
     x-align: START;
-}
-
-.quicksearch-ai-composer-plus {
-    color: rgba(255, 255, 255, 0.40);
 }
 
 .quicksearch-hints {
@@ -812,10 +840,7 @@
 .quicksearch-results,
 .quicksearch-autocomplete.quicksearch-results,
 .quicksearch-filter-scroll,
-.quicksearch-context-menu,
-.quicksearch-sources-popover,
-.quicksearch-ai-pane,
-.quicksearch-ai-composer-well {
+.quicksearch-context-menu {
     background-color: #2b2b2b;
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: none;
@@ -825,8 +850,7 @@
     border: none;
     box-shadow: none;
 }
-.quicksearch-entry-row-focused,
-.quicksearch-ai-composer-focused .quicksearch-ai-composer-well {
+.quicksearch-entry-row-focused {
     box-shadow: none;
 }
 .quicksearch-best-match,
@@ -866,32 +890,33 @@
 
 /* G2 Generative UI — AI-only. No Search selectors touched. */
 .ai-generative-ui {
-    spacing: 4px;
-    padding: 6px 10px 8px 10px;
-    background-color: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 12px;
+    spacing: 5px;
+    padding: 10px 12px;
+    background-color: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(148, 163, 255, 0.16);
+    border-radius: 14px;
     margin: 2px 8px 8px 8px;
 }
 .ai-generative-ui-text-only {
     x-align: START;
 }
 .ai-generative-ui-badge {
-    font-size: 8pt;
-    font-weight: bold;
-    color: rgba(226, 231, 240, 0.62);
+    font-size: 7.5pt;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: rgba(165, 180, 252, 0.86);
 }
 .ai-generative-ui-summary {
     font-size: 10pt;
-    color: rgba(242, 243, 245, 0.94);
+    color: rgba(236, 241, 248, 0.95);
 }
 .ai-generative-ui-info {
     x-align: START;
 }
 .ai-generative-ui-title {
     font-size: 10pt;
-    font-weight: bold;
-    color: rgba(242, 243, 245, 0.96);
+    font-weight: 600;
+    color: rgba(236, 241, 248, 0.97);
 }
 .ai-generative-ui-row {
     spacing: 8px;
@@ -899,11 +924,11 @@
 }
 .ai-generative-ui-label {
     font-size: 9pt;
-    color: rgba(226, 231, 240, 0.62);
+    color: rgba(186, 198, 216, 0.68);
 }
 .ai-generative-ui-value {
     font-size: 9pt;
-    color: rgba(242, 243, 245, 0.94);
+    color: rgba(236, 241, 248, 0.95);
 }
 .ai-generative-ui-stock {
     x-align: START;
@@ -912,7 +937,7 @@
     spacing: 0;
 }
 .ai-generative-ui-bar-fill {
-    background-color: rgba(125, 211, 252, 0.55);
+    background-color: rgba(129, 140, 248, 0.72);
     border-radius: 3px;
     font-size: 7pt;
 }
@@ -921,15 +946,15 @@
 }
 .ai-generative-ui-team {
     font-size: 10pt;
-    color: rgba(242, 243, 245, 0.94);
+    color: rgba(236, 241, 248, 0.95);
 }
 .ai-generative-ui-score {
     font-size: 10pt;
-    font-weight: bold;
-    color: rgba(242, 243, 245, 0.96);
+    font-weight: 600;
+    color: rgba(236, 241, 248, 0.97);
 }
 .ai-generative-ui-status {
     font-size: 8pt;
-    font-weight: bold;
-    color: rgba(226, 231, 240, 0.62);
+    font-weight: 600;
+    color: rgba(165, 180, 252, 0.86);
 }
