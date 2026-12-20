@@ -146,6 +146,70 @@ test('citation markers [1] pass through untouched', () => {
     assert.ok(mk.indexOf('[2][3]') !== -1);
 });
 
+// ── headings, links, tables ───────────────────────────────────────────────────
+test('markdown headings become heading blocks with bold large markup', () => {
+    const blocks = parseMarkdownBlocks('# Judul Utama\n## Sub **tebal**\nTeks biasa');
+    assert.deepStrictEqual(blocks.map(b => b.kind), ['heading', 'heading', 'paragraph']);
+    assert.strictEqual(blocks[0].level, 1);
+    assert.strictEqual(blocks[1].level, 2);
+    const mk0 = blockToMarkup(blocks[0]);
+    assert.ok(mk0.indexOf('<span size="large"><b>Judul Utama</b></span>') !== -1, 'heading styled');
+    assert.ok(mk0.indexOf('#') === -1, 'no raw # marker');
+    const mk1 = blockToMarkup(blocks[1]);
+    assert.ok(mk1.indexOf('Sub <b>tebal</b>') !== -1, 'inline bold preserved in heading');
+    assert.strictEqual(blockToPlainText(blocks[0]), 'Judul Utama');
+});
+
+test('markdown link renders as safe text label (url)', () => {
+    const spans = parseInline('Lihat [situs resmi](https://example.com/a) sekarang');
+    assert.deepStrictEqual(spans, [
+        { style: 'plain', text: 'Lihat ' },
+        { style: 'link', text: 'situs resmi (https://example.com/a)' },
+        { style: 'plain', text: ' sekarang' }
+    ]);
+    const mk = markdownToMarkup('Baca [dok](https://example.com/docs?a=1&b=2).');
+    assert.ok(mk.indexOf('dok (https://example.com/docs?a=1&amp;b=2)') !== -1, 'label and url present, & escaped');
+    assert.ok(mk.indexOf('](') === -1, 'no raw markdown link syntax');
+    assert.ok(mk.indexOf('<a ') === -1, 'no anchor tag emitted');
+});
+
+test('markdown link label and url are escaped safely', () => {
+    const mk = markdownToMarkup('[<b>x</b>](javascript:alert(1))');
+    assert.ok(mk.indexOf('&lt;b&gt;x&lt;/b&gt;') !== -1, 'label html escaped');
+    assert.ok(mk.indexOf('<b>') === -1, 'no raw html tag in link label');
+    assert.ok(mk.indexOf('<a ') === -1, 'no link tag created');
+});
+
+test('simple markdown table parses header, separator and rows', () => {
+    const text = '| Nama | Skor |\n| --- | --- |\n| A | 1 |\n| **B** | 2 |';
+    const blocks = parseMarkdownBlocks(text);
+    assert.strictEqual(blocks.length, 1);
+    assert.strictEqual(blocks[0].kind, 'table');
+    assert.strictEqual(blocks[0].headers.length, 2);
+    assert.strictEqual(blocks[0].rows.length, 2);
+    const mk = blockToMarkup(blocks[0]);
+    assert.ok(mk.indexOf('<b>Nama | Skor</b>') !== -1, 'header bold');
+    assert.ok(mk.indexOf('A | 1') !== -1, 'row rendered');
+    assert.ok(mk.indexOf('<b>B</b> | 2') !== -1, 'inline formatting inside cell');
+    const plain = blockToPlainText(blocks[0]);
+    assert.ok(plain.indexOf('Nama | Skor') !== -1);
+    assert.ok(plain.indexOf('A | 1') !== -1);
+    assert.ok(plain.indexOf('**') === -1, 'markers stripped in plain fallback');
+});
+
+test('markdown table without outer pipes and with alignment markers works', () => {
+    const blocks = parseMarkdownBlocks('Nama | Skor\n:--- | ---:\nA | 1\n\nParagraf');
+    assert.deepStrictEqual(blocks.map(b => b.kind), ['table', 'paragraph']);
+    assert.strictEqual(blocks[0].headers.length, 2);
+    assert.strictEqual(blocks[0].rows.length, 1);
+});
+
+test('plain text with pipe but no separator is not a table', () => {
+    const blocks = parseMarkdownBlocks('A | B bukan tabel\nbaris berikutnya');
+    assert.strictEqual(blocks.length, 1);
+    assert.strictEqual(blocks[0].kind, 'paragraph');
+});
+
 // ── security ──────────────────────────────────────────────────────────────────
 test('raw HTML is escaped, never executable', () => {
     const text = 'Jawaban <script>alert(1)</script> dan <img src=x onerror=alert(2)> **tebal**';

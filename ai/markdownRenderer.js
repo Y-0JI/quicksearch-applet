@@ -10,8 +10,9 @@
 // zero-markup fallback (escaped by construction — plain text, no markup at all).
 //
 // Supported (minimum set): **bold**, *italic*, unordered "- "/"* "/"+ " lists, ordered
-// "1. " lists, plain paragraphs, and verbatim ```fenced code```. Citation tokens like
-// [1] are NOT special-cased and therefore pass through untouched (source mapping intact).
+// "1. " lists, plain paragraphs, verbatim ```fenced code```, "#" headings, "[text](url)"
+// links (rendered as safe plain text "text (url)"), and simple pipe tables. Citation tokens
+// like [1] are NOT special-cased and therefore pass through untouched (source mapping intact).
 
 const BULLET = '\u2022'; // "•"
 
@@ -20,16 +21,24 @@ const BULLET = '\u2022'; // "•"
 // '**bold**' leftovers or '2 * 3' multiplication are never swallowed.
 const _BOLD_RE = /\*\*([^*\n]+)\*\*/g;
 const _ITALIC_RE = /\*(?!\*)([^*\n\s][^*\n]*?)\*(?!\*)/g;
+// Markdown link: [label](url). Rendered as safe plain text, never clickable HTML.
+const _LINK_RE = /\[([^\[\]\n]+)\]\(([^()\s]+)\)/g;
+const _HEADING_RE = /^(#{1,6})\s+(.+)$/;
 
 // --- inline emphasis ---------------------------------------------------------
 
 // parseInline('a **b** c') -> [{style:'plain',text:'a '},{style:'bold',text:'b'},{style:'plain',text:'c'}]
 function parseInline(line) {
     const s = String(line == null ? '' : line);
-    if (s.indexOf('*') === -1) return [{ style: 'plain', text: s }];
+    if (s.indexOf('*') === -1 && s.indexOf('[') === -1) return [{ style: 'plain', text: s }];
+    const links = [];
     const bold = [];
     const italic = [];
-    let tmp = s.replace(_BOLD_RE, (m, inner) => {
+    let tmp = s.replace(_LINK_RE, (m, label, url) => {
+        links.push({ label: label, url: url });
+        return '\u0005' + (links.length - 1) + '\u0006';
+    });
+    tmp = tmp.replace(_BOLD_RE, (m, inner) => {
         bold.push(inner);
         return '\u0001' + (bold.length - 1) + '\u0002';
     });
@@ -47,15 +56,21 @@ function parseInline(line) {
         const ch = tmp[k];
         const isBold = ch === '\u0001';
         const isItalic = ch === '\u0003';
-        if (isBold || isItalic) {
-            const close = isBold ? '\u0002' : '\u0004';
+        const isLink = ch === '\u0005';
+        if (isBold || isItalic || isLink) {
+            const close = isBold ? '\u0002' : (isItalic ? '\u0004' : '\u0006');
             const end = tmp.indexOf(close, k);
             if (end === -1) { buf += ch; k++; continue; }
             const idx = parseInt(tmp.slice(k + 1, end), 10);
-            const arr = isBold ? bold : italic;
-            const inner = arr[idx] != null ? arr[idx] : '';
             flush();
-            spans.push({ style: isBold ? 'bold' : 'italic', text: inner });
+            if (isLink) {
+                const lk = links[idx];
+                if (lk) spans.push({ style: 'link', text: lk.label + ' (' + lk.url + ')' });
+            } else {
+                const arr = isBold ? bold : italic;
+                const inner = arr[idx] != null ? arr[idx] : '';
+                spans.push({ style: isBold ? 'bold' : 'italic', text: inner });
+            }
             k = end + 1;
             continue;
         }
@@ -79,6 +94,24 @@ function parseInline(line) {
 //   { kind:'paragraph', lines:[ {spans:[...]}, ... ] }
 //   { kind:'list', ordered:bool, items:[ {num:null|'1.', spans:[...]}, ... ] }
 //   { kind:'code', lang:'bash'|..., lines:[rawString, ...] }   (verbatim, no inline parsing)
+//   { kind:'heading', level:1-6, spans:[...] }
+//   { kind:'table', headers:[spans...], rows:[[spans...], ...] }
+function _splitTableRow(line) {
+    let t = String(line == null ? '' : line).trim();
+    if (t.charAt(0) === '|') t = t.slice(1);
+    if (t.charAt(t.length - 1) === '|') t = t.slice(0, -1);
+    return t.split('|').map(function (c) { return c.trim(); });
+}
+function _tableStart(lines, idx, n) {
+    if (idx + 1 >= n) return null;
+    if (String(lines[idx]).indexOf('|') === -1) return null;
+    const headers = _splitTableRow(lines[idx]);
+    if (headers.length < 2) return null;
+    const sep = _splitTableRow(lines[idx + 1]);
+    if (sep.length !== headers.length) return null;
+    for (const c of sep) { if (!/^:?-{3,}:?$/.test(c)) return null; }
+    return headers;
+}
 function parseMarkdownBlocks(text) {
     const src = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
     const lines = src.split('\n');
@@ -100,6 +133,32 @@ function parseMarkdownBlocks(text) {
             }
             if (i < n) i++; // closing fence
             blocks.push(code);
+            continue;
+        }
+        const headingMatch = _HEADING_RE.exec(trimmed);
+        if (headingMatch) {
+            const title = headingMatch[2].replace(/\s+#+$/, '').trim();
+            blocks.push({ kind: 'heading', level: headingMatch[1].length, spans: parseInline(title) });
+            i++;
+            continue;
+        }
+        const tableHeaders = _tableStart(lines, i, n);
+        if (tableHeaders) {
+            const headers = tableHeaders.map(function (c) { return parseInline(c); });
+            const rows = [];
+            let j = i + 2;
+            while (j < n && lines[j].trim() && lines[j].indexOf('|') !== -1) {
+                let cells = _splitTableRow(lines[j]);
+                if (cells.length < tableHeaders.length) {
+                    while (cells.length < tableHeaders.length) cells.push('');
+                } else if (cells.length > tableHeaders.length) {
+                    cells = cells.slice(0, tableHeaders.length);
+                }
+                rows.push(cells.map(function (c) { return parseInline(c); }));
+                j++;
+            }
+            blocks.push({ kind: 'table', headers: headers, rows: rows });
+            i = j;
             continue;
         }
         const ulMatch = /^\s*[-*+]\s+(.*)$/.exec(line);
@@ -131,6 +190,8 @@ function parseMarkdownBlocks(text) {
             const l = lines[i];
             const lt = l.trim();
             if (!lt || /^```/.test(lt)) break;
+            if (_HEADING_RE.test(lt)) break;
+            if (_tableStart(lines, i, n)) break;
             if (/^\s*[-*+]\s/.test(l) || /^\s*\d+[.)]\s/.test(l)) break;
             para.push({ spans: parseInline(l.replace(/\s+$/, '')) });
             i++;
@@ -172,6 +233,17 @@ function blockToMarkup(block) {
             return prefix + spansToMarkup(it.spans);
         }).join('\n');
     }
+    if (block.kind === 'heading') {
+        return '<span size="large"><b>' + spansToMarkup(block.spans) + '</b></span>';
+    }
+    if (block.kind === 'table') {
+        const out = [];
+        out.push('<b>' + (block.headers || []).map(spansToMarkup).join(' | ') + '</b>');
+        for (const row of (block.rows || [])) {
+            out.push((row || []).map(spansToMarkup).join(' | '));
+        }
+        return out.join('\n');
+    }
     return (block.lines || []).map(function (l) { return spansToMarkup(l.spans); }).join('\n');
 }
 
@@ -190,6 +262,21 @@ function blockToPlainText(block) {
             const prefix = it.num != null ? it.num + ' ' : BULLET + ' ';
             return prefix + (it.spans || []).map(function (sp) { return sp.text; }).join('');
         }).join('\n');
+    }
+    if (block.kind === 'heading') {
+        return (block.spans || []).map(function (sp) { return sp.text; }).join('');
+    }
+    if (block.kind === 'table') {
+        const out = [];
+        out.push((block.headers || []).map(function (spans) {
+            return (spans || []).map(function (sp) { return sp.text; }).join('');
+        }).join(' | '));
+        for (const row of (block.rows || [])) {
+            out.push((row || []).map(function (spans) {
+                return (spans || []).map(function (sp) { return sp.text; }).join('');
+            }).join(' | '));
+        }
+        return out.join('\n');
     }
     return (block.lines || []).map(function (l) {
         return (l.spans || []).map(function (sp) { return sp.text; }).join('');
