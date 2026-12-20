@@ -204,4 +204,5 @@ function getContextActions(result, env) {
     return out;
 }
 
-module.exports = { getContextActions };
+var __exports = { getContextActions };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

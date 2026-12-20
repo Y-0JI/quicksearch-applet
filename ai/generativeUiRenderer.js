@@ -76,4 +76,5 @@ function _describeSport(ui) {
     return { kind: 'sports_card', title: d.title, league: d.league, home: home, away: away, status: d.status };
 }
 
-module.exports = { describeGenerativeUi };
+var __exports = { describeGenerativeUi };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

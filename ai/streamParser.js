@@ -369,4 +369,5 @@ function createStreamParser(opts) {
     return { feed, flush, isDone, getAccumulatedText, getFinishReason };
 }
 
-module.exports = { createStreamParser };
+var __exports = { createStreamParser };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

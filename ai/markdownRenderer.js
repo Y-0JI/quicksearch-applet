@@ -200,7 +200,7 @@ function blocksToPlainText(blocks) {
     return (blocks || []).map(blockToPlainText).join('\n');
 }
 
-module.exports = {
+var __exports = {
     parseInline,
     parseMarkdownBlocks,
     blockToMarkup,
@@ -210,3 +210,4 @@ module.exports = {
     escapeMarkupText,
     BULLET
 };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

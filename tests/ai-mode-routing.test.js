@@ -595,7 +595,7 @@ test('P1-1 factory exists and encapsulates provider', () => {
     assert.ok(src.includes('createAISearchEngine') || src.includes('aiSearchEngine'), 'factory wires AISearchEngine');
     assert.ok(src.includes('createAiEngine'), 'factory exports createAiEngine');
     // applet only sees factory
-    assert.ok(APPLET_SRC.includes("require('./ai/aiFactory"), 'applet requires factory');
+    assert.ok(APPLET_SRC.includes("loader.load('ai/aiFactory.js')"), 'applet loads factory');
     assert.ok(!APPLET_SRC.includes('webSearchToolMod'), 'no webSearchToolMod in applet');
 });
 

@@ -1,30 +1,27 @@
 // ai/marketData/marketDataFactory.js — composes auth + adapter + marketDataTool.
 // Disabled by default (no httpRequest → null tool → engine branch inert).
 // ponytail: single composer, not a framework. Extend when OAuth lands.
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../../loader.js');
+})();
+
 let adapterMod = null;
-try { adapterMod = require('./tradingViewMcpAdapter.js'); } catch (e) {}
-try { if (!adapterMod) adapterMod = require('./marketData/tradingViewMcpAdapter.js'); } catch (e) {}
-try { if (!adapterMod) adapterMod = require('ai/marketData/tradingViewMcpAdapter.js'); } catch (e) {}
+try { adapterMod = __loader.load('ai/marketData/tradingViewMcpAdapter.js'); } catch (e) {}
 let toolMod = null;
-try { toolMod = require('./marketDataTool.js'); } catch (e) {}
-try { if (!toolMod) toolMod = require('./marketData/marketDataTool.js'); } catch (e) {}
-try { if (!toolMod) toolMod = require('ai/marketData/marketDataTool.js'); } catch (e) {}
+try { toolMod = __loader.load('ai/marketData/marketDataTool.js'); } catch (e) {}
 let authMod = null;
-try { authMod = require('./authProvider.js'); } catch (e) {}
-try { if (!authMod) authMod = require('./marketData/authProvider.js'); } catch (e) {}
-try { if (!authMod) authMod = require('ai/marketData/authProvider.js'); } catch (e) {}
+try { authMod = __loader.load('ai/marketData/authProvider.js'); } catch (e) {}
 let intentMod = null;
-try { intentMod = require('./financialIntent.js'); } catch (e) {}
-try { if (!intentMod) intentMod = require('./marketData/financialIntent.js'); } catch (e) {}
-try { if (!intentMod) intentMod = require('ai/marketData/financialIntent.js'); } catch (e) {}
+try { intentMod = __loader.load('ai/marketData/financialIntent.js'); } catch (e) {}
 let plannerMod = null;
-try { plannerMod = require('./minCallPlanner.js'); } catch (e) {}
-try { if (!plannerMod) plannerMod = require('./marketData/minCallPlanner.js'); } catch (e) {}
-try { if (!plannerMod) plannerMod = require('ai/marketData/minCallPlanner.js'); } catch (e) {}
+try { plannerMod = __loader.load('ai/marketData/minCallPlanner.js'); } catch (e) {}
 let oauthStoreMod = null;
-try { oauthStoreMod = require('./oauth/oauthTokenStore.js'); } catch (e) {}
-try { if (!oauthStoreMod) oauthStoreMod = require('./marketData/oauth/oauthTokenStore.js'); } catch (e) {}
-try { if (!oauthStoreMod) oauthStoreMod = require('ai/marketData/oauth/oauthTokenStore.js'); } catch (e) {}
+try { oauthStoreMod = __loader.load('ai/marketData/oauth/oauthTokenStore.js'); } catch (e) {}
 
 function _mergeLabelled(kind, parts) {
     const symbols = [];
@@ -183,4 +180,5 @@ function createMarketDataFromConfig(cfg) {
     return { marketDataTool, adapter, auth: authProvider, disabled: false };
 }
 
-module.exports = { createMarketDataFromConfig };
+var __exports = { createMarketDataFromConfig };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

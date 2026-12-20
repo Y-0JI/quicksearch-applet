@@ -1,13 +1,18 @@
 // ai/marketData/tradingViewMcpAdapter.js — session/capability setup + tools/list +
 // read-only call gate + one relist retry. Pure orchestration over injected transport.
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../../loader.js');
+})();
+
 let transportMod = null;
-try { transportMod = require('./tradingViewMcpTransport.js'); } catch (e) {}
-try { if (!transportMod) transportMod = require('./marketData/tradingViewMcpTransport.js'); } catch (e) {}
-try { if (!transportMod) transportMod = require('ai/marketData/tradingViewMcpTransport.js'); } catch (e) {}
+try { transportMod = __loader.load('ai/marketData/tradingViewMcpTransport.js'); } catch (e) {}
 let registryMod = null;
-try { registryMod = require('./toolRegistry.js'); } catch (e) {}
-try { if (!registryMod) registryMod = require('./marketData/toolRegistry.js'); } catch (e) {}
-try { if (!registryMod) registryMod = require('ai/marketData/toolRegistry.js'); } catch (e) {}
+try { registryMod = __loader.load('ai/marketData/toolRegistry.js'); } catch (e) {}
 
 function _makeError(code, message) {
     const e = new Error(String(message || code));
@@ -106,4 +111,5 @@ function createMcpAdapter(opts) {
     return { setup, refreshTools, isCallable, toolNames, callTool, callToolAllowMissing, registry: () => registry, transport: () => transport, isReady: () => ready };
 }
 
-module.exports = { createMcpAdapter };
+var __exports = { createMcpAdapter };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

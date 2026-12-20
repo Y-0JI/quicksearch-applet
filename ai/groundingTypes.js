@@ -257,7 +257,7 @@ function normalizeToolCall(raw) {
     return { type: 'unsupported_tool', tool: String(raw.tool || '') };
 }
 
-module.exports = {
+var __exports = {
     DEFAULT_MAX_RESULTS,
     MAX_RESULTS,
     MAX_TOOL_ROUNDS,
@@ -283,3 +283,4 @@ module.exports = {
     validateRequest,
     normalizeToolCall
 };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

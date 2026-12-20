@@ -1,39 +1,43 @@
-const Applet = require('ui.applet');
-const Main = require('ui.main');
-const ModalDialog = require('ui.modalDialog');
-const Settings = require('ui.settings');
-const St = require('gi.St');
-const Clutter = require('gi.Clutter');
-const Gio = require('gi.Gio');
-const GLib = require('gi.GLib');
-const GObject = require('gi.GObject');
-const Pango = require('gi.Pango');
+// Cinnamon 6.8+: applet entry uses GJS imports only. Local modules load through
+// Extension.getCurrentExtension().imports via the shared loader.
+const Extension = imports.ui.extension;
+const Me = Extension.getCurrentExtension();
+const loader = Me.imports.loader;
+const Applet = imports.ui.applet;
+const Main = imports.ui.main;
+const ModalDialog = imports.ui.modalDialog;
+const Settings = imports.ui.settings;
+const St = imports.gi.St;
+const Clutter = imports.gi.Clutter;
+const Gio = imports.gi.Gio;
+const GLib = imports.gi.GLib;
+const GObject = imports.gi.GObject;
+const Pango = imports.gi.Pango;
 let FileUtils = null, Util = null, AppFavorites = null, Mainloop = null;
 try { FileUtils = imports.misc.fileUtils; } catch (e) {}
 try { Util = imports.misc.util; } catch (e) {}
 try { AppFavorites = imports.ui.appFavorites; } catch (e) {}
-try { Mainloop = imports.mainloop; } catch (e) { try { Mainloop = require('mainloop'); } catch (e2) {} }
+try { Mainloop = imports.mainloop; } catch (e) {}
 let TooltipsMod = null;
 try { TooltipsMod = imports.ui.tooltips; } catch (e) {}
-try { if (!TooltipsMod && typeof require === 'function') { try { TooltipsMod = require('ui.tooltips'); } catch (e2) {} } } catch (e) {}
 
-const resultMod = require('./result.js');
-const utilsMod = require('./utils.js');
-const appProviderMod = require('./providers/appProvider.js');
-const fileProviderMod = require('./providers/fileProvider.js');
-const webProviderMod = require('./providers/webProvider.js');
-const urlProviderMod = require('./providers/urlProvider.js');
-const calculatorProviderMod = require('./providers/calculatorProvider.js');
-const searchEngineMod = require('./searchEngine.js');
-const contextActionsMod = require('./providers/contextActions.js');
-const fileLauncherMod = require('./providers/fileLauncher.js');
+const resultMod = loader.load('result.js');
+const utilsMod = loader.load('utils.js');
+const appProviderMod = loader.load('providers/appProvider.js');
+const fileProviderMod = loader.load('providers/fileProvider.js');
+const webProviderMod = loader.load('providers/webProvider.js');
+const urlProviderMod = loader.load('providers/urlProvider.js');
+const calculatorProviderMod = loader.load('providers/calculatorProvider.js');
+const searchEngineMod = loader.load('searchEngine.js');
+const contextActionsMod = loader.load('providers/contextActions.js');
+const fileLauncherMod = loader.load('providers/fileLauncher.js');
 let aiFactoryMod = null;
-try { aiFactoryMod = require('./ai/aiFactory.js'); } catch (e) {}
+try { aiFactoryMod = loader.load('ai/aiFactory.js'); } catch (e) {}
 let convMod = null;
-try { convMod = require('./ai/conversationState.js'); } catch (e) {}
+try { convMod = loader.load('ai/conversationState.js'); } catch (e) {}
 let mdMod = null;
 try {
-    mdMod = require('./ai/markdownRenderer.js');
+    mdMod = loader.load('ai/markdownRenderer.js');
 } catch (mdErr) {
     // Never silent: if the renderer is missing/broken the applet falls back to plain
     // text (no crash), but the failure must be diagnosable — raw ** markdown returning
@@ -4075,5 +4079,3 @@ class QuickSearchApplet extends Applet.IconApplet {
 function main(metadata, orientation, panel_height, instance_id) {
     return new QuickSearchApplet(orientation, panel_height, instance_id, metadata);
 }
-
-module.exports = { main };

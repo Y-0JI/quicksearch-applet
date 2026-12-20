@@ -18,20 +18,23 @@
 // Network access is injected via opts.httpGet (production default below); pure helpers are
 // exported for tests. No UI, no provider coupling.
 
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../loader.js');
+})();
+
 const htmlExtractor = (() => {
-    try { return require('./ai/htmlTextExtractor.js'); } catch (e) {}
-    try { return require('./htmlTextExtractor.js'); } catch (e) {}
-    try { return require('ai/htmlTextExtractor.js'); } catch (e) { return null; }
+    try { return __loader.load('ai/htmlTextExtractor.js'); } catch (e) { return null; }
 })();
 const wsTool = (() => {
-    try { return require('./ai/webSearchTool.js'); } catch (e) {}
-    try { return require('./webSearchTool.js'); } catch (e) {}
-    try { return require('ai/webSearchTool.js'); } catch (e) { return null; }
+    try { return __loader.load('ai/webSearchTool.js'); } catch (e) { return null; }
 })();
 const soupTextReader = (() => {
-    try { return require('./ai/soupTextReader.js'); } catch (e) {}
-    try { return require('./soupTextReader.js'); } catch (e) {}
-    try { return require('ai/soupTextReader.js'); } catch (e) { return null; }
+    try { return __loader.load('ai/soupTextReader.js'); } catch (e) { return null; }
 })();
 
 const DEFAULT_TIMEOUT_MS = 6000;
@@ -154,7 +157,7 @@ function _isHtmlish(text, meta) {
 // ── timers (GLib in Cinnamon, setTimeout fallback under node) ────────────────────────────
 function _scheduleTimeout(ms, fn) {
     let GLib = null;
-    try { GLib = require('gi.GLib'); } catch (e) {}
+    GLib = __loader.gi('GLib');
     if (GLib && typeof GLib.timeout_add === 'function') {
         return GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => { fn(); return GLib.SOURCE_REMOVE; });
     }
@@ -162,7 +165,7 @@ function _scheduleTimeout(ms, fn) {
 }
 function _scheduleInterval(ms, fn) {
     let GLib = null;
-    try { GLib = require('gi.GLib'); } catch (e) {}
+    GLib = __loader.gi('GLib');
     if (GLib && typeof GLib.timeout_add === 'function') {
         return GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => { return fn() ? GLib.SOURCE_CONTINUE : GLib.SOURCE_REMOVE; });
     }
@@ -171,7 +174,7 @@ function _scheduleInterval(ms, fn) {
 function _cancelTimer(id) {
     if (!id) return;
     let GLib = null;
-    try { GLib = require('gi.GLib'); } catch (e) {}
+    GLib = __loader.gi('GLib');
     if (GLib && typeof GLib.source_remove === 'function') { try { GLib.source_remove(id); } catch (e) { try { clearTimeout(id); } catch (e2) {} } }
     else { try { clearTimeout(id); } catch (e) {} try { clearInterval(id); } catch (e2) {} }
 }
@@ -228,9 +231,9 @@ function _defaultHttpGet(url, cancellable, cb, timeoutMs, cancelPollMs) {
     let abortRequest = function () {};
     try {
         let Soup = null, GLib = null, Gio = null;
-        try { Soup = require('gi.Soup'); } catch (e) {}
-        try { GLib = require('gi.GLib'); } catch (e) {}
-        try { Gio = require('gi.Gio'); } catch (e) {}
+        Soup = __loader.gi('Soup');
+        GLib = __loader.gi('GLib');
+        Gio = __loader.gi('Gio');
         if (Soup && typeof Soup.Session !== 'undefined') {
             const session = _sharedSoupSessionGet(Soup, Math.max(1, Math.ceil(ms / 1000))) || new Soup.Session();
             try { session.timeout = Math.max(1, Math.ceil(ms / 1000)); } catch (e) {}
@@ -542,7 +545,7 @@ function createSourceContentExpander(opts) {
     return { expand, selectSourcesForExpansion, __httpGet: httpGet, __statsDefaults: { maxConcurrent, maxSources, perSourceChars, totalBudgetChars } };
 }
 
-module.exports = {
+var __exports = {
     createSourceContentExpander,
     selectSourcesForExpansion,
     isSafeFetchUrl,
@@ -553,3 +556,4 @@ module.exports = {
     DEFAULT_PER_SOURCE_CHARS,
     DEFAULT_TOTAL_BUDGET_CHARS
 };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

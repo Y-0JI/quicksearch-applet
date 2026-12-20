@@ -2,22 +2,23 @@
 // Transport receives getAccessToken() only; storage details stay inside.
 // createAuthStub: legacy no-auth behavior (unchanged). createOAuthProvider:
 // TokenStore-backed provider with bounded single refresh.
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../../loader.js');
+})();
+
 let tokenMod = null;
-try { tokenMod = require('./oauth/oauthToken.js'); } catch (e) {}
-try { if (!tokenMod) tokenMod = require('./marketData/oauth/oauthToken.js'); } catch (e) {}
-try { if (!tokenMod) tokenMod = require('ai/marketData/oauth/oauthToken.js'); } catch (e) {}
+try { tokenMod = __loader.load('ai/marketData/oauth/oauthToken.js'); } catch (e) {}
 let pkceMod = null;
-try { pkceMod = require('./oauth/oauthPkce.js'); } catch (e) {}
-try { if (!pkceMod) pkceMod = require('./marketData/oauth/oauthPkce.js'); } catch (e) {}
-try { if (!pkceMod) pkceMod = require('ai/marketData/oauth/oauthPkce.js'); } catch (e) {}
+try { pkceMod = __loader.load('ai/marketData/oauth/oauthPkce.js'); } catch (e) {}
 let flowMod = null;
-try { flowMod = require('./oauth/oauthBrowserFlow.js'); } catch (e) {}
-try { if (!flowMod) flowMod = require('./marketData/oauth/oauthBrowserFlow.js'); } catch (e) {}
-try { if (!flowMod) flowMod = require('ai/marketData/oauth/oauthBrowserFlow.js'); } catch (e) {}
+try { flowMod = __loader.load('ai/marketData/oauth/oauthBrowserFlow.js'); } catch (e) {}
 let loopbackMod = null;
-try { loopbackMod = require('./oauth/oauthLoopback.js'); } catch (e) {}
-try { if (!loopbackMod) loopbackMod = require('./marketData/oauth/oauthLoopback.js'); } catch (e) {}
-try { if (!loopbackMod) loopbackMod = require('ai/marketData/oauth/oauthLoopback.js'); } catch (e) {}
+try { loopbackMod = __loader.load('ai/marketData/oauth/oauthLoopback.js'); } catch (e) {}
 
 function createAuthStub() {
     function getAccessToken() { return Promise.resolve(null); }
@@ -202,4 +203,5 @@ function createOAuthProvider(opts) {
     return { getAccessToken, getAuthStatus, beginAuthorization, cancelAuthorization, __lastAuthorizeUrl, refreshAccessToken };
 }
 
-module.exports = { createAuthStub, createOAuthProvider };
+var __exports = { createAuthStub, createOAuthProvider };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

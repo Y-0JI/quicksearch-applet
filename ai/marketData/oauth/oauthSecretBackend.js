@@ -86,4 +86,5 @@ function createGjsSecretBackend(opts) {
     }
     return { save, load, clear };
 }
-module.exports = { createGjsSecretBackend };
+var __exports = { createGjsSecretBackend };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

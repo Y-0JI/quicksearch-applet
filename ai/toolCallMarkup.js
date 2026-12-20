@@ -36,4 +36,5 @@ function containsToolCallMarkup(text) {
     return extractXmlToolCall(text) !== null;
 }
 
-module.exports = { extractXmlToolCall, isOnlyXmlToolCall, stripToolCallMarkup, containsToolCallMarkup };
+var __exports = { extractXmlToolCall, isOnlyXmlToolCall, stripToolCallMarkup, containsToolCallMarkup };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

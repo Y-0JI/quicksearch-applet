@@ -2,10 +2,17 @@
 // Injected httpRequest({url,method,headers,body,timeoutMs}, cancellable) ->
 // Promise<{status,headers,bodyText,contentType}>. No npm SDK, no Soup import,
 // no webSearchTool reuse (GET-only). Capability/protocol driven, fail closed.
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../../loader.js');
+})();
+
 let sseParserMod = null;
-try { sseParserMod = require('./sseParser.js'); } catch (e) {}
-try { if (!sseParserMod) sseParserMod = require('./marketData/sseParser.js'); } catch (e) {}
-try { if (!sseParserMod) sseParserMod = require('ai/marketData/sseParser.js'); } catch (e) {}
+try { sseParserMod = __loader.load('ai/marketData/sseParser.js'); } catch (e) {}
 
 const MCP_ENDPOINT = 'https://mcp.tradingview.com/mcp';
 const DEFAULT_TIMEOUT_MS = 15000;
@@ -358,4 +365,5 @@ function createMcpTransport(opts) {
     return { call, setup, sessionId: sessionIdOf, version: versionOf, discovery: discoveryOf, notifySession, endpoint: () => endpoint };
 }
 
-module.exports = { createMcpTransport, MCP_ENDPOINT, DEFAULT_TIMEOUT_MS };
+var __exports = { createMcpTransport, MCP_ENDPOINT, DEFAULT_TIMEOUT_MS };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

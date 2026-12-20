@@ -344,7 +344,7 @@ function buildFullContentWindows(text, query, maxChars) {
     return idxs.map(i => chosen.get(i)).join('\n');
 }
 
-module.exports = {
+var __exports = {
     extractMainText,
     extractMainTextLoose,
     selectRelevantWindow,
@@ -355,3 +355,4 @@ module.exports = {
     MIN_LOOSE_CONTENT_CHARS,
     LOOSE_FALLBACK_RAW_MIN
 };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

@@ -3,15 +3,21 @@
 // /search?q=...&format=json returns HTTP 403 while the HTML endpoint returns HTTP 200.
 //   fetch HTML -> validate response -> parseSearXngHtml -> SearchResult[] (Promise)
 // No multi-provider retry, no fallback chain, no AI/stream/tool-call logic in here.
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../../loader.js');
+})();
+
 let GLib = null;
-try { GLib = require('gi.GLib'); } catch (e) {}
-// searchResult is resolved with the same multi-candidate strategy the other modules use, because
-// Cinnamon's module resolver is not guaranteed to be file-relative (it differs from Node).
+GLib = __loader.gi('GLib');
+// searchResult is resolved by the shared loader (Cinnamon + Node).
 let searchResultMod = null;
-try { searchResultMod = require('./searchResult.js'); } catch (e) {}
-try { if (!searchResultMod) searchResultMod = require('searchProviders/searchResult.js'); } catch (e) {}
-try { if (!searchResultMod) searchResultMod = require('ai/searchProviders/searchResult.js'); } catch (e) {}
-if (!searchResultMod) throw new Error('searchResult module unavailable (no candidate path resolved)');
+try { searchResultMod = __loader.load('ai/searchProviders/searchResult.js'); } catch (e) {}
+if (!searchResultMod) throw new Error('searchResult module unavailable');
 const { normalizeSearchResults } = searchResultMod;
 
 const PROVIDER_NAME = 'searxng_html';
@@ -223,4 +229,5 @@ function createSearXngProvider(opts) {
     return { search, __providerName: PROVIDER_NAME };
 }
 
-module.exports = { createSearXngProvider, parseSearXngHtml, isSearxngUpstreamOutage, extractUnhealthyEngines, PROVIDER_NAME, DEFAULT_TIMEOUT_MS };
+var __exports = { createSearXngProvider, parseSearXngHtml, isSearxngUpstreamOutage, extractUnhealthyEngines, PROVIDER_NAME, DEFAULT_TIMEOUT_MS };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

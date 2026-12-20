@@ -389,4 +389,5 @@ function buildHistoryMessages(history, limit) {
     return kept;
 }
 
-module.exports = { buildSystemPrompt, buildGroundingContext, buildUserPrompt, buildHistoryMessages, buildRuntimeContext, buildExpandedGroundingContext, SYSTEM_PROMPT, CORE_SYSTEM_PROMPT, STRUCTURED_UI_GUIDANCE, INTENT_GUIDANCE, DETAILED_INTENT_GUIDANCE, DEPTH_DETAILED_GUIDANCE, CONCISE_GUIDANCE, COMPLETENESS_GUIDANCE, GROUNDED_GUIDANCE, MARKET_GUIDANCE, DEFAULT_HISTORY_LIMIT, MAX_HISTORY_MSG_LEN, HISTORY_CHAR_BUDGET };
+var __exports = { buildSystemPrompt, buildGroundingContext, buildUserPrompt, buildHistoryMessages, buildRuntimeContext, buildExpandedGroundingContext, SYSTEM_PROMPT, CORE_SYSTEM_PROMPT, STRUCTURED_UI_GUIDANCE, INTENT_GUIDANCE, DETAILED_INTENT_GUIDANCE, DEPTH_DETAILED_GUIDANCE, CONCISE_GUIDANCE, COMPLETENESS_GUIDANCE, GROUNDED_GUIDANCE, MARKET_GUIDANCE, DEFAULT_HISTORY_LIMIT, MAX_HISTORY_MSG_LEN, HISTORY_CHAR_BUDGET };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

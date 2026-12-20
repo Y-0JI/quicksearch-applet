@@ -307,7 +307,7 @@ function count(conv) {
     return conv && Array.isArray(conv.messages) ? conv.messages.length : 0;
 }
 
-module.exports = {
+var __exports = {
     createConversation,
     appendUser,
     appendAssistant,
@@ -333,3 +333,4 @@ module.exports = {
     resendFrom,
     DEFAULT_HISTORY_LIMIT
 };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

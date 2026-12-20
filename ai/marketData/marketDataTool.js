@@ -1,9 +1,16 @@
 // ai/marketData/marketDataTool.js — market-native adapter over MCP tools.
 // Never flows through web normalizeSources. No fabricated URLs.
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../../loader.js');
+})();
+
 let tfMod = null;
-try { tfMod = require('./timeframeMap.js'); } catch (e) {}
-try { if (!tfMod) tfMod = require('./marketData/timeframeMap.js'); } catch (e) {}
-try { if (!tfMod) tfMod = require('ai/marketData/timeframeMap.js'); } catch (e) {}
+try { tfMod = __loader.load('ai/marketData/timeframeMap.js'); } catch (e) {}
 
 function _makeError(code, message, extra) {
     const e = new Error(String(message || code));
@@ -357,7 +364,8 @@ function formatMarketContext(md) {
     return lines.join('\n');
 }
 
-module.exports = { createMarketDataTool, formatMarketContext, sanitizeMarketError: _sanitizeMarketError };
+var __exports = { createMarketDataTool, formatMarketContext, sanitizeMarketError: _sanitizeMarketError };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;
 
 function _sanitizeMarketError(msg) {
     try {

@@ -86,4 +86,5 @@ function cleanAnswerCitations(text, opts) {
     return out;
 }
 
-module.exports = { cleanAnswerCitations, MAX_CITATION_INDEX };
+var __exports = { cleanAnswerCitations, MAX_CITATION_INDEX };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

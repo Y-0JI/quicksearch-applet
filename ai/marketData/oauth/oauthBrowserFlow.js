@@ -50,4 +50,5 @@ function parseCallback(url, expectedState) {
     if (typeof p.code !== 'string' || !p.code) throw _err('oauth_callback_failed', 'OAuth callback missing code');
     return { code: p.code, state: p.state };
 }
-module.exports = { buildAuthorizationUrl, validateCallbackState, parseCallback };
+var __exports = { buildAuthorizationUrl, validateCallbackState, parseCallback };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

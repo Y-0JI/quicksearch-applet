@@ -1,8 +1,17 @@
 // File search: plocate/locate/find chain, async subprocess, cancellation,
 // timeout, cache. Guardrails: limit applied by READER for find (no -quit);
 // argv verified per-backend; cancellable owned by engine, passed in.
-const Gio = require('gi.Gio');
-const GLib = require('gi.GLib');
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../loader.js');
+})();
+
+const Gio = __loader.gi('Gio');
+const GLib = __loader.gi('GLib');
 
 const MAX_CANDIDATES = 200;   // parsed from subprocess output
 const SUBPROCESS_TIMEOUT_MS = 4000;
@@ -187,4 +196,5 @@ function _openPath(path) {
     } catch (e) { return false; } // never crash applet (spec §18/24-K)
 }
 
-module.exports = { createFileProvider, openPath: _openPath };
+var __exports = { createFileProvider, openPath: _openPath };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

@@ -193,4 +193,5 @@ function _econEntity(raw) {
     return { country: c ? normCountry(c[0]) : null, indicator: ind ? ind[0].toLowerCase() : null };
 }
 
-module.exports = { detectFinancialIntent };
+var __exports = { detectFinancialIntent };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

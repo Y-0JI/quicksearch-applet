@@ -3,10 +3,17 @@
 // Loopback only, fixed-port list with conflict skip (port 0 unsupported by GLib).
 // GJS deps (Gio, GLib) injected; falls back to node listener when unavailable
 // (tests) — never silently binds non-loopback.
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../../../loader.js');
+})();
+
 let loopbackMod = null;
-try { loopbackMod = require('./oauthLoopback.js'); } catch (e) {}
-try { if (!loopbackMod) loopbackMod = require('./marketData/oauth/oauthLoopback.js'); } catch (e) {}
-try { if (!loopbackMod) loopbackMod = require('ai/marketData/oauth/oauthLoopback.js'); } catch (e) {}
+try { loopbackMod = __loader.load('ai/marketData/oauth/oauthLoopback.js'); } catch (e) {}
 
 function createGjsListener(gjs) {
     gjs = gjs || {};
@@ -96,4 +103,5 @@ function createGjsListener(gjs) {
     };
 }
 
-module.exports = { createGjsListener };
+var __exports = { createGjsListener };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

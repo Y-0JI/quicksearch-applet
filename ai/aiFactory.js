@@ -1,6 +1,15 @@
 // ai/aiFactory.js — AI layer factory. Keeps applet.js free of concrete provider details.
 // Boundary: applet -> factory -> AISearchEngine -> AIProvider/NineRouterProvider
 // applet only knows: create engine, search, cancel, destroy. No baseUrl/apiKey/model -> provider wiring here.
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../loader.js');
+})();
+
 let aiSearchEngineMod = null;
 let aiProviderMod = null;
 let nineRouterProviderMod = null;
@@ -17,7 +26,7 @@ function _tryRequireWithDiagnostics(key, paths) {
     const errors = [];
     for (const p of paths) {
         try {
-            const m = require(p);
+            const m = __loader.isGjs() ? __loader.load(p) : module.require(p);
             if (m) {
                 _lastRequireDiagnostics[key] = errors;
                 return { module: m, errors };
@@ -463,4 +472,5 @@ function createAiEngine(opts) {
 
 function _getRequireDiagnostics() { return JSON.parse(JSON.stringify(_lastRequireDiagnostics || {})); }
 function _resetRequireDiagnostics() { _lastRequireDiagnostics = {}; }
-module.exports = { createAiEngine, createAiEngineForConfig: createAiEngine, resolveAssistantUi, diagnoseAssistantUi, describeGenerativeUi, buildGenerativeUiActor, _tryRequireWithDiagnostics, _sanitizeRequireMsg, _getRequireDiagnostics, _resetRequireDiagnostics, _lastRequireDiagnostics: _lastRequireDiagnostics };
+var __exports = { createAiEngine, createAiEngineForConfig: createAiEngine, resolveAssistantUi, diagnoseAssistantUi, describeGenerativeUi, buildGenerativeUiActor, _tryRequireWithDiagnostics, _sanitizeRequireMsg, _getRequireDiagnostics, _resetRequireDiagnostics, _lastRequireDiagnostics: _lastRequireDiagnostics };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

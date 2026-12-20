@@ -13,4 +13,5 @@ function toToolInterval(canon, accepted) {
     }
     return { ok: false, code: 'unsupported_timeframe', error: 'Unsupported timeframe ' + c + '. Accepted: ' + acc.join(', '), accepted: acc };
 }
-module.exports = { toToolInterval, CANON_TO_CANDIDATES };
+var __exports = { toToolInterval, CANON_TO_CANDIDATES };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

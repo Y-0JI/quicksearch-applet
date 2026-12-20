@@ -17,7 +17,7 @@
 //   the body through Gio.File (GObject, refcount-safe) and hand Soup an owned GInputStream via
 //   set_request_body — no boxed type ever lands on the JS heap. Returns true on success; on
 //   false the caller MUST abort the request (no Bytes fallback — that is the crash).
-(function (globalThis) {
+var __exports = (function (globalThis) {
     'use strict';
 
     const MAX_BODY_CHARS = 10 * 1024 * 1024;
@@ -122,4 +122,5 @@
     const mod = { readSoupMessageText: readSoupMessageText, setSoupRequestBodyFromText: setSoupRequestBodyFromText, MAX_BODY_CHARS: MAX_BODY_CHARS };
     if (typeof module !== 'undefined' && module.exports) module.exports = mod;
     if (globalThis) globalThis.SoupTextReader = mod;
+    return mod;
 })(typeof global !== 'undefined' ? global : this);

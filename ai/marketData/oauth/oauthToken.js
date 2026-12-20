@@ -55,4 +55,5 @@ async function refreshToken(opts) {
     if (!out.refreshToken) out.refreshToken = opts.refreshToken;
     return out;
 }
-module.exports = { exchangeCode, refreshToken };
+var __exports = { exchangeCode, refreshToken };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

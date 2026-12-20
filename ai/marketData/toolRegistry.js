@@ -146,4 +146,5 @@ function createToolRegistry(opts) {
     return { update, isCallable, get, names, validate, setScreenerColumns, screenerColumnsCached, screenerColumnsCover, READ_ONLY_ALLOWLIST: allowlist };
 }
 
-module.exports = { createToolRegistry, READ_ONLY_ALLOWLIST };
+var __exports = { createToolRegistry, READ_ONLY_ALLOWLIST };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

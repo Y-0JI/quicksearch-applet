@@ -36,4 +36,5 @@ async function registerClient(opts) {
     }
     return { clientId: obj.client_id, raw: obj };
 }
-module.exports = { registerClient };
+var __exports = { registerClient };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

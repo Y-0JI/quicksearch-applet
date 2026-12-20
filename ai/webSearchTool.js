@@ -16,10 +16,17 @@
 // single canonical callback boundary. Legacy fallbacks construct plain Error directly and never enrich the
 // canonical AI-3 path.
 
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../loader.js');
+})();
+
 const Gt = (() => {
-    try { return require('./ai/groundingTypes.js'); } catch (e) {}
-    try { return require('./groundingTypes.js'); } catch (e) {}
-    try { return require('ai/groundingTypes.js'); } catch (e) { return null; }
+    try { return __loader.load('ai/groundingTypes.js'); } catch (e) { return null; }
 })();
 // P7: provider module resolution with multi-candidate paths (same strategy as groundingTypes above)
 // and preserved load errors. A load failure must never be silently swallowed into a bare
@@ -27,31 +34,22 @@ const Gt = (() => {
 let searxngProviderMod = null;
 const searxngProviderLoadErrors = [];
 function _loadSearxngProviderModule() {
-    const candidates = [
-        './searchProviders/searxngProvider.js',
-        'searchProviders/searxngProvider.js',
-        './ai/searchProviders/searxngProvider.js',
-        'ai/searchProviders/searxngProvider.js'
-    ];
-    for (const p of candidates) {
-        try {
-            const m = require(p);
-            if (m) { searxngProviderMod = m; return; }
-        } catch (e) {
-            try { searxngProviderLoadErrors.push(p + ': ' + ((e && e.message) || String(e))); } catch (e2) {}
-        }
+    const p = 'ai/searchProviders/searxngProvider.js';
+    try {
+        const m = __loader.load(p);
+        if (m) { searxngProviderMod = m; return; }
+    } catch (e) {
+        try { searxngProviderLoadErrors.push(p + ': ' + ((e && e.message) || String(e))); } catch (e2) {}
     }
 }
 _loadSearxngProviderModule();
 
 let Gio = null, GLib = null, Soup = null;
-try { Gio = require('gi.Gio'); } catch (e) {}
-try { GLib = require('gi.GLib'); } catch (e) {}
-try { Soup = require('gi.Soup'); } catch (e) {}
+Gio = __loader.gi('Gio');
+GLib = __loader.gi('GLib');
+Soup = __loader.gi('Soup');
 const soupTextReader = (() => {
-    try { return require('./soupTextReader.js'); } catch (e) {}
-    try { return require('./ai/soupTextReader.js'); } catch (e) {}
-    try { return require('ai/soupTextReader.js'); } catch (e) { return null; }
+    try { return __loader.load('ai/soupTextReader.js'); } catch (e) { return null; }
 })();
 function __setGioSoupForTest(g, gl, s) { Gio = g; GLib = gl; Soup = s; _sharedSoupSession = null; }
 // Boxed-free request body (2026-09-15): ONE implementation lives in soupTextReader.js
@@ -860,4 +858,5 @@ function createWebSearchTool(opts) {
     return createMockWebSearchTool(opts);
 }
 
-module.exports = { createMockWebSearchTool, createWebSearchTool, createProductionWebSearchTool, defaultHttpGet: (typeof _defaultHttpGet !== 'undefined' ? _defaultHttpGet : undefined), _createProductionBackend, _parseBingHtmlForSources, _parseDdgHtmlForSources, WEB_SEARCH_RUNTIME_VERSION, _makeSearxngProviderInitError, _loadSearxngProviderModule, _isGioCancellable: typeof _isGioCancellable !== 'undefined' ? _isGioCancellable : () => false, _resolveSoupCancellable: typeof _resolveSoupCancellable !== 'undefined' ? _resolveSoupCancellable : () => ({ soupCancellable: null, bridgeCleanup: ()=>{} }), _isCancelled, __setGioSoupForTest };
+var __exports = { createMockWebSearchTool, createWebSearchTool, createProductionWebSearchTool, defaultHttpGet: (typeof _defaultHttpGet !== 'undefined' ? _defaultHttpGet : undefined), _createProductionBackend, _parseBingHtmlForSources, _parseDdgHtmlForSources, WEB_SEARCH_RUNTIME_VERSION, _makeSearxngProviderInitError, _loadSearxngProviderModule, _isGioCancellable: typeof _isGioCancellable !== 'undefined' ? _isGioCancellable : () => false, _resolveSoupCancellable: typeof _resolveSoupCancellable !== 'undefined' ? _resolveSoupCancellable : () => ({ soupCancellable: null, bridgeCleanup: ()=>{} }), _isCancelled, __setGioSoupForTest };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

@@ -1,9 +1,18 @@
 // SearchEngine: debounce -> classify -> dispatch providers (per-provider
 // isolation) -> flush partial results on every completion while generation
 // is current. No pending counters; buckets + generation only (guardrails 2,3).
-const Gio = require('gi.Gio');
-const GLib = require('gi.GLib');
-const Mainloop = require('mainloop');
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('./loader.js');
+})();
+
+const Gio = __loader.gi('Gio');
+const GLib = __loader.gi('GLib');
+const Mainloop = __loader.cinnamon('mainloop');
 
 function createSearchEngine(helpers) {
     const {
@@ -191,13 +200,13 @@ function createSearchEngine(helpers) {
     }
 
     function _openUrl(url) {
-        const Gio2 = require('gi.Gio');
+        const Gio2 = __loader.gi('Gio');
         try { Gio2.AppInfo.launch_default_for_uri_async(url, null, null, null); } catch (e) {}
     }
 
     function _copyToClipboard(text) {
         try {
-            const St = require('gi.St');
+            const St = __loader.gi('St');
             const clipboard = St.Clipboard.get_default();
             clipboard.set_text(St.ClipboardType.CLIPBOARD, text);
         } catch (e) {}
@@ -206,4 +215,5 @@ function createSearchEngine(helpers) {
     return { query, cancel, destroy };
 }
 
-module.exports = { createSearchEngine };
+var __exports = { createSearchEngine };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

@@ -175,4 +175,5 @@ function detectResponseIntent(query) {
     return out;
 }
 
-module.exports = { detectResponseIntent };
+var __exports = { detectResponseIntent };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

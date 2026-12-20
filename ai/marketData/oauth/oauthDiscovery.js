@@ -51,4 +51,5 @@ async function discoverOAuth(opts) {
         scopes: Array.isArray(meta.scopes_supported) ? meta.scopes_supported.slice() : []
     };
 }
-module.exports = { discoverOAuth };
+var __exports = { discoverOAuth };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

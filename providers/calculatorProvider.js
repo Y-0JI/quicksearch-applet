@@ -127,4 +127,5 @@ function _format(v) {
     return String(Math.round(v * 1e10) / 1e10);
 }
 
-module.exports = { tryCalculate };
+var __exports = { tryCalculate };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

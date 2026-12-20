@@ -102,7 +102,7 @@ function normalizeGenerativeUI(value) {
     return r.valid ? r.value : null;
 }
 
-module.exports = {
+var __exports = {
     parseGenerativeUIResponse,
     validateGenerativeUI,
     parseAndValidateGenerativeUI,
@@ -113,3 +113,4 @@ module.exports = {
     MAX_FIELD_LENGTH,
     UI_TYPES
 };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

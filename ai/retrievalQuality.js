@@ -541,7 +541,7 @@ function filterRelevantSources(query, sources, intent) {
     return passed.map(({ src }) => src).concat(stubs.map(({ src }) => src));
 }
 
-module.exports = {
+var __exports = {
     optimizeRetrievalQuery,
     describeRetrievalQuery,
     filterRelevantSources,
@@ -549,3 +549,4 @@ module.exports = {
     corePhrase,
     _queryTerms
 };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

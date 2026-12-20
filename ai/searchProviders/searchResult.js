@@ -80,4 +80,5 @@ function normalizeSearchResults(raw) {
     return out;
 }
 
-module.exports = { isHttpUrl, normalizeSearchResult, normalizeSearchResults };
+var __exports = { isHttpUrl, normalizeSearchResult, normalizeSearchResults };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

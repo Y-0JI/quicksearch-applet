@@ -25,4 +25,5 @@ function planMarketCalls(plan) {
     else steps.push('market_price');
     return { intent, symbols, timeframes: plan.timeframes || [], steps };
 }
-module.exports = { planMarketCalls };
+var __exports = { planMarketCalls };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

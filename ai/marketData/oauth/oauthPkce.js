@@ -1,8 +1,17 @@
 // ai/marketData/oauth/oauthPkce.js — standards PKCE (S256) + state. No I/O.
 // Order: node:crypto → GJS GLib.Checksum (injected via setGjs) → WebCrypto.
 // Math.random is the last-resort entropy fallback (never for S256 digest).
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../../../loader.js');
+})();
+
 let _nodeCrypto = null;
-try { _nodeCrypto = require('node:crypto'); } catch (e) {}
+_nodeCrypto = __loader.node('node:crypto');
 let _GLib = null;
 function setGjs(GLib) { _GLib = GLib || null; }
 function _gjs() {
@@ -70,4 +79,5 @@ async function codeChallengeS256(verifier) {
 function newState() {
     return _b64url(_randomBytes(16));
 }
-module.exports = { newCodeVerifier, codeChallengeS256, newState, setGjs };
+var __exports = { newCodeVerifier, codeChallengeS256, newState, setGjs };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

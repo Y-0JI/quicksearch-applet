@@ -1,7 +1,16 @@
 // ai/aiSearchEngine.js — orchestrator. Owns generation/cancellation, normalizes errors.
 // Isolated from searchEngine.js. Only tool: web_search.
 // AI-3A: canonical contracts live in groundingTypes.js.
-function _tryReq(p) { try { return require(p); } catch (e) { return null; } }
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../loader.js');
+})();
+
+function _tryReq(p) { try { return __loader.load(p); } catch (e) { return null; } }
 let promptBuilderMod = _tryReq('./ai/promptBuilder.js') || _tryReq('./promptBuilder.js') || _tryReq('ai/promptBuilder.js');
 let sourceFormatterMod = _tryReq('./ai/sourceFormatter.js') || _tryReq('./sourceFormatter.js') || _tryReq('ai/sourceFormatter.js');
 let citationCleanerMod = _tryReq('./ai/citationCleaner.js') || _tryReq('./citationCleaner.js') || _tryReq('ai/citationCleaner.js');
@@ -1615,4 +1624,5 @@ function _groundedPayload(q, groundingContext, groundingContextObj, sources) {
     return { search, searchStream, cancel, destroy, _gen: () => gen };
 }
 
-module.exports = { createAISearchEngine };
+var __exports = { createAISearchEngine };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

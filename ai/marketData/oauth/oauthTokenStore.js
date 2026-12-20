@@ -36,4 +36,5 @@ function createSecretTokenStore(secretBackend) {
         }
     };
 }
-module.exports = { createMemoryTokenStore, createSecretTokenStore };
+var __exports = { createMemoryTokenStore, createSecretTokenStore };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

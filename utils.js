@@ -94,4 +94,5 @@ function isSettingsApp(r, settingsSet) {
     return false;
 }
 
-module.exports = { pickFileBackend, sanitizeGlob, buildLocalRows, removeRecentItem, normalizeSearchEngine, isSettingsApp };
+var __exports = { pickFileBackend, sanitizeGlob, buildLocalRows, removeRecentItem, normalizeSearchEngine, isSettingsApp };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

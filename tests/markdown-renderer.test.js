@@ -21,8 +21,8 @@ const APPLET_SRC = fs.readFileSync(path.join(ROOT, 'applet.js'), 'utf8');
 
 // ── renderer loader diagnostics (applet source guard — UI cannot run under node) ──
 test('applet loader: module load failure is logged, not swallowed by an empty catch', () => {
-    const loaderStart = APPLET_SRC.indexOf("require('./ai/markdownRenderer.js')");
-    assert.ok(loaderStart !== -1, 'renderer require present');
+    const loaderStart = APPLET_SRC.indexOf("loader.load('ai/markdownRenderer.js')");
+    assert.ok(loaderStart !== -1, 'renderer load present');
     const loaderBlock = APPLET_SRC.slice(loaderStart, loaderStart + 500);
     assert.ok(!/catch\s*\(\s*e\s*\)\s*\{\s*\}/.test(loaderBlock),
         'no empty catch around the renderer require');

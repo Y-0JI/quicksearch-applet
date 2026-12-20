@@ -71,11 +71,10 @@ test('G1-E: simulated completion keeps content, attaches ui additively', () => {
 });
 
 // ── G1.1 loader hardening ──
-test('G1.1-1: contract loader finds parser via candidate paths', () => {
+test('G1.1-1: contract loader finds parser via shared loader', () => {
     const src = fs.readFileSync(path.join(__dirname, '..', 'ai', 'generativeUi.js'), 'utf8');
-    assert.ok(src.indexOf('./ai/generativeUiContract.js') !== -1, 'applet-root path tried');
-    assert.ok(src.indexOf('./generativeUiContract.js') !== -1, 'sibling path tried');
-    assert.ok(src.indexOf("require('./generativeUiContract.js')") === -1, 'single-path require gone');
+    assert.ok(src.indexOf("__loader.load('ai/generativeUiContract.js')") !== -1, 'root-relative path loaded');
+    assert.ok(src.indexOf("require('./generativeUiContract.js')") === -1, 'single-path relative require gone');
     const genUi = require('../ai/generativeUi.js');
     const d = genUi.diagnoseAssistantUi(JSON.stringify({ ui_type: 'text_only', version: 1, summary: 's', data: {} }));
     assert.strictEqual(d.parserLoaded, true, 'parser loads in Node');

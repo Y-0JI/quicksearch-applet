@@ -2,15 +2,21 @@
 // DuckDuckGo instant answers best-effort upgrade. Failure here never breaks
 // local search. Cancellable owned by engine.
 
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../loader.js');
+})();
+
 let Gio = null, GLib = null, Soup = null;
-try { Gio = require('gi.Gio'); } catch (e) {}
-try { GLib = require('gi.GLib'); } catch (e) {}
-try { Soup = require('gi.Soup'); } catch (e) {}
+Gio = __loader.gi('Gio');
+GLib = __loader.gi('GLib');
+Soup = __loader.gi('Soup');
 const soupTextReader = (() => {
-    try { return require('../ai/soupTextReader.js'); } catch (e) {}
-    try { return require('./soupTextReader.js'); } catch (e) {}
-    try { return require('../ai/ai/soupTextReader.js'); } catch (e) {}
-    try { return require('ai/soupTextReader.js'); } catch (e) { return null; }
+    try { return __loader.load('ai/soupTextReader.js'); } catch (e) { return null; }
 })();
 function _setRequestBodyBoxedFree(msg, contentType, bodyStr) {
     // Boxed-free request body (2026-09-15): ONE implementation lives in ai/soupTextReader.js
@@ -641,4 +647,5 @@ function _openBrowser(url) {
     } catch (e) { /* never crash (spec 24-K) */ }
 }
 
-module.exports = { createWebProvider, REQUEST_TIMEOUT_MS, parseDdgHtml, parseGoogleJson, parseSearxngJson, parseBingHtml, WEB_ERRORS };
+var __exports = { createWebProvider, REQUEST_TIMEOUT_MS, parseDdgHtml, parseGoogleJson, parseSearxngJson, parseBingHtml, WEB_ERRORS };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

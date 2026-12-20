@@ -73,7 +73,7 @@ function buildDesktopLauncherContent(path, uri) {
     return buildFileLauncherContent(path, uri);
 }
 
-module.exports = {
+var __exports = {
     FILE_LAUNCHER_PREFIX,
     FILE_LAUNCHER_SUFFIX,
     hashForPath,
@@ -82,3 +82,4 @@ module.exports = {
     buildDesktopLauncherContent,
     _hashPathJS
 };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

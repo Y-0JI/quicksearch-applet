@@ -1,4 +1,13 @@
 // ai/aiProvider.js — normalized provider contract. Mock + 9router facade.
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../loader.js');
+})();
+
 const ALLOWED_TOOL = 'web_search';
 
 function normalizeResult(raw) {
@@ -225,13 +234,12 @@ function createMockStreamingAiProvider(opts) {
 const _exp = { createMockAiProvider, createMockStreamingAiProvider, createAiProvider, normalizeResult, ALLOWED_TOOL };
 try {
     let nr = null;
-    try { nr = require('./ai/nineRouterProvider.js'); } catch (e) {}
-    if (!nr) try { nr = require('./nineRouterProvider.js'); } catch (e) {}
-    if (!nr) try { nr = require('ai/nineRouterProvider.js'); } catch (e) {}
+    try { nr = __loader.load('ai/nineRouterProvider.js'); } catch (e) {}
     if (nr) {
         _exp.createNineRouterProvider = nr.createNineRouterProvider;
         _exp.NineRouterProvider = nr.createNineRouterProvider;
         _exp.buildChatCompletionsUrl = nr.buildChatCompletionsUrl;
     }
 } catch (e) {}
-module.exports = _exp;
+var __exports = _exp;
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

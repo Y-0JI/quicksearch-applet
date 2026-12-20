@@ -3,22 +3,27 @@
 // Call ONLY after the assistant response is complete — never from onDelta.
 // msg.ui must hold only this value (or null); never {valid,reason}.
 
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../loader.js');
+})();
+
 let contractMod = null;
 let _contractPath = null;
-// G1.1: GJS/Cinnamon resolves relative require from the applet root, while Node
-// tests resolve from ai/. Try factory-style candidate paths, fail closed.
+// G1.1: single canonical path resolved by the shared loader (Cinnamon + Node).
+// Fail closed when the contract module cannot be loaded.
 (function _loadContract() {
-    const candidates = ['./ai/generativeUiContract.js', './generativeUiContract.js', 'ai/generativeUiContract.js'];
-    for (const p of candidates) {
-        try {
-            const m = require(p);
-            if (m && typeof m.parseGenerativeUIResponse === 'function') {
-                contractMod = m;
-                _contractPath = p;
-                break;
-            }
-        } catch (e) {}
-    }
+    try {
+        const m = __loader.load('ai/generativeUiContract.js');
+        if (m && typeof m.parseGenerativeUIResponse === 'function') {
+            contractMod = m;
+            _contractPath = 'ai/generativeUiContract.js';
+        }
+    } catch (e) {}
 })();
 
 function _unwrapSingleFencedBlock(text) {
@@ -94,4 +99,5 @@ function diagnoseAssistantUi(text) {
     }
 }
 
-module.exports = { resolveAssistantUi, diagnoseAssistantUi };
+var __exports = { resolveAssistantUi, diagnoseAssistantUi };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

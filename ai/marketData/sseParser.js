@@ -34,4 +34,5 @@ function parseSseFrames(bodyText) {
     return out;
 }
 
-module.exports = { parseSseFrames };
+var __exports = { parseSseFrames };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

@@ -1,9 +1,18 @@
 // Application search via Cinnamon AppSystem (spec §4).
 // Sync in-memory index; providers produce data only (no UI).
 // NOTE: zena loader mangles "../" requires -> helpers are injected, not imported.
-const Gio = require('gi.Gio');
-const Main = require('ui.main');
-const Cinnamon = require('gi.Cinnamon');
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../loader.js');
+})();
+
+const Gio = __loader.gi('Gio');
+const Main = __loader.cinnamon('ui.main');
+const Cinnamon = __loader.gi('Cinnamon');
 
 const INTERNAL_LAUNCHER_PREFIX = "quicksearch-file-";
 
@@ -164,4 +173,5 @@ function _anyMatch(keywords, q) {
     return false;
 }
 
-module.exports = { createAppProvider };
+var __exports = { createAppProvider };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

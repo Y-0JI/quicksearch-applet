@@ -1,14 +1,21 @@
 // ai/nineRouterProvider.js — OpenAI-compatible non-streaming transport to 9router.
 // Behind AIProvider contract. No UI, no tool registry, no shell.
 // ponytail: non-streaming only. Upgrade to streaming via `stream: true` + chunk parsing when UI needs it.
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../loader.js');
+})();
+
 let Gio = null, GLib = null, Soup = null;
-try { Gio = require('gi.Gio'); } catch (e) {}
-try { GLib = require('gi.GLib'); } catch (e) {}
-try { Soup = require('gi.Soup'); } catch (e) {}
+Gio = __loader.gi('Gio');
+GLib = __loader.gi('GLib');
+Soup = __loader.gi('Soup');
 const soupTextReader = (() => {
-    try { return require('./soupTextReader.js'); } catch (e) {}
-    try { return require('./ai/soupTextReader.js'); } catch (e) {}
-    try { return require('ai/soupTextReader.js'); } catch (e) { return null; }
+    try { return __loader.load('ai/soupTextReader.js'); } catch (e) { return null; }
 })();
 
 // Boxed-free request body (2026-09-15): ONE implementation lives in soupTextReader.js
@@ -1276,9 +1283,9 @@ function createNineRouterProvider(opts) {
         function _sanitizeSpMsg(s) { try { return _redactAuth(s).slice(0,300); } catch(e){ return String(s||'').slice(0,300); } }
         try {
             let sp = null;
-            const _attempts = ['./ai/streamParser.js','./streamParser.js','ai/streamParser.js'];
+            const _attempts = ['ai/streamParser.js'];
             for (const _p of _attempts) {
-                try { const _m = require(_p); if (_m) { sp = _m; break; } } catch (e) { _spLoadErrors.push({ path: _p, name: (e&&e.name)||'Error', message: _sanitizeSpMsg(e&&e.message||String(e)) }); }
+                try { const _m = __loader.load(_p); if (_m) { sp = _m; break; } } catch (e) { _spLoadErrors.push({ path: _p, name: (e&&e.name)||'Error', message: _sanitizeSpMsg(e&&e.message||String(e)) }); }
             }
             if (!sp || typeof sp.createStreamParser !== 'function') {
                 const attempted = _attempts.join(",");
@@ -1539,4 +1546,5 @@ function createNineRouterProvider(opts) {
     return { request, streamRequest, destroy, _buildUrl: buildChatCompletionsUrl, maxOutputTokens };
 }
 
-module.exports = { createNineRouterProvider, NineRouterProvider: createNineRouterProvider, buildChatCompletionsUrl, buildRequestBody, buildChatMessages, parseResponseText, DEFAULT_TIMEOUT_MS, STREAM_IDLE_TIMEOUT_MS, DEFAULT_MAX_OUTPUT_TOKENS, normalizeMaxOutputTokens };
+var __exports = { createNineRouterProvider, NineRouterProvider: createNineRouterProvider, buildChatCompletionsUrl, buildRequestBody, buildChatMessages, parseResponseText, DEFAULT_TIMEOUT_MS, STREAM_IDLE_TIMEOUT_MS, DEFAULT_MAX_OUTPUT_TOKENS, normalizeMaxOutputTokens };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

@@ -1,7 +1,16 @@
 // Result layer: classification, normalization, dedupe, scoring, pipeline.
 // Pure module: works under Cinnamon CJS loader AND node --test.
-const { detectUrl } = require('./providers/urlProvider.js');
-const { tryCalculate } = require('./providers/calculatorProvider.js');
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('./loader.js');
+})();
+
+const { detectUrl } = __loader.load('providers/urlProvider.js');
+const { tryCalculate } = __loader.load('providers/calculatorProvider.js');
 
 // ---- Query classification (spec §13): calc/url are exclusive, else generic ----
 function classifyQuery(query) {
@@ -105,4 +114,5 @@ function processResults(lists, limits) {
     return out;
 }
 
-module.exports = { classifyQuery, makeResult, dedupeResults, scoreResult, processResults, canonicalUrl, SCORES };
+var __exports = { classifyQuery, makeResult, dedupeResults, scoreResult, processResults, canonicalUrl, SCORES };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

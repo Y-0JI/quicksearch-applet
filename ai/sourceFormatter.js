@@ -64,4 +64,5 @@ function formatSources(raw) {
     return out;
 }
 
-module.exports = { formatSources, normalizeSource, isHttpUrl, normalizeDedupeKey };
+var __exports = { formatSources, normalizeSource, isHttpUrl, normalizeDedupeKey };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

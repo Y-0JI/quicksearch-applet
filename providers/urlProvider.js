@@ -19,4 +19,5 @@ function detectUrl(rawQuery) {
     return null;
 }
 
-module.exports = { detectUrl };
+var __exports = { detectUrl };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

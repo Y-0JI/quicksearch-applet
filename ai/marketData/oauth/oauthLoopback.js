@@ -4,10 +4,17 @@
 // Listener injected: createListener({port, onRequest}) -> {port, close()}.
 // createNodeListener is the node/test listener; GJS listener lands here when
 // Gio.SocketService wiring is added (same interface).
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../../../loader.js');
+})();
+
 let browserFlowMod = null;
-try { browserFlowMod = require('./oauthBrowserFlow.js'); } catch (e) {}
-try { if (!browserFlowMod) browserFlowMod = require('./marketData/oauth/oauthBrowserFlow.js'); } catch (e) {}
-try { if (!browserFlowMod) browserFlowMod = require('ai/marketData/oauth/oauthBrowserFlow.js'); } catch (e) {}
+try { browserFlowMod = __loader.load('ai/marketData/oauth/oauthBrowserFlow.js'); } catch (e) {}
 
 function _err(code, message) {
     const e = new Error(String(message || code));
@@ -17,7 +24,7 @@ function _err(code, message) {
 
 function createNodeListener(opts) {
     opts = opts || {};
-    const http = require('node:http');
+    const http = __loader.node('node:http');
     const port = opts.port == null ? 0 : opts.port;
     const onRequest = opts.onRequest;
     const server = http.createServer((req, res) => {
@@ -151,4 +158,5 @@ function createLoopbackReceiver(opts) {
     return { start, waitForCallback, cancel };
 }
 
-module.exports = { createLoopbackReceiver, createNodeListener };
+var __exports = { createLoopbackReceiver, createNodeListener };
+if (typeof module !== 'undefined' && module.exports) module.exports = __exports;

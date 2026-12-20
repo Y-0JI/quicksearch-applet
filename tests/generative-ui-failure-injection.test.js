@@ -151,9 +151,12 @@ test('G7.5-S1: no network/async/fs/global/Search side effects in source', () => 
             assert.ok(src.indexOf(s) === -1, f + ' free of ' + s);
         }
     }
-    // generativeUi.js is the G1 loader by design: only candidate-path requires, nothing else
-    const gsrc = fs.readFileSync(path.join(__dirname, '..', 'ai', 'generativeUi.js'), 'utf8');
-    assert.ok(gsrc.indexOf('./ai/generativeUiContract.js') !== -1, 'loader tries applet-root path');
+    // generativeUi.js is the G1 loader by design: only the shared module loader, nothing else.
+    // The loader bridge header handles Extension.imports; the module body stays side-effect free.
+    const gsrcAll = fs.readFileSync(path.join(__dirname, '..', 'ai', 'generativeUi.js'), 'utf8');
+    const headerRe = /\/\/ Module loader bridge:[\s\S]*?\}\)\(\);\n\n/;
+    const gsrc = gsrcAll.replace(headerRe, '');
+    assert.ok(gsrc.indexOf("__loader.load('ai/generativeUiContract.js')") !== -1, 'loader uses applet-root path');
     for (const s of ['imports.', 'new Soup', 'Soup.', 'fetch(', 'XMLHttp', 'setTimeout(', 'new Promise', 'Gio.']) {
         assert.ok(gsrc.indexOf(s) === -1, 'generativeUi.js free of ' + s);
     }

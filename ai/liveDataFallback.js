@@ -10,7 +10,16 @@
 //
 // Output shape mirrors web-search results ({title, url, snippet}) so the data flows
 // straight into the existing grounding pipeline. Everything fails safe: never throws.
-(function (globalThis) {
+// Module loader bridge: Cinnamon uses Extension.imports, Node tests use require().
+const __loader = (function () {
+    if (typeof imports !== 'undefined' && imports.ui && imports.ui.extension &&
+        typeof imports.ui.extension.getCurrentExtension === 'function') {
+        return imports.ui.extension.getCurrentExtension().imports.loader;
+    }
+    return require('../loader.js');
+})();
+
+var __exports = (function (globalThis) {
     'use strict';
 
     const DEFAULT_TIMEOUT_MS = 6000;
@@ -24,7 +33,7 @@
     // Plain-Node http(s) GET (GJS/Soup transport is provided by the engine caller via opts.httpGet)
     function _nodeHttpGet(url, cb) {
         try {
-            const mod = (url.indexOf('https:') === 0) ? require('https') : require('http');
+            const mod = (url.indexOf('https:') === 0) ? __loader.node('https') : __loader.node('http');
             const req = mod.get(url, { headers: { 'User-Agent': 'Mozilla/5.0 QuickSearch', 'Accept': 'application/json,text/xml,text/*;q=0.8' } }, (res) => {
                 if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
                     res.resume();
@@ -263,4 +272,5 @@
     const mod = { createLiveDataFallback: createLiveDataFallback };
     if (typeof module !== 'undefined' && module.exports) module.exports = mod;
     if (globalThis) globalThis.LiveDataFallback = mod;
+    return mod;
 })(typeof global !== 'undefined' ? global : this);
